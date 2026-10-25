@@ -8,7 +8,8 @@
     "test": "vitest run",
     "typecheck": "pnpm -r run typecheck",
     "depgraph": "tsx packages/cli/src/bin.ts",
-    "acceptance": "tsx scripts/acceptance.ts"
+    "acceptance": "tsx scripts/acceptance.ts",
+    "print-fold": "tsx scripts/print-fold.ts"
   },
   "devDependencies": {
     "@depgraph/cli": "workspace:*",

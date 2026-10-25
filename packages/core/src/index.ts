@@ -5,3 +5,4 @@ export * from './resolver.js';
 export * from './graph.js';
 export * from './adapter.js';
 export * from './analyze.js';
+export * from './fold.js';
