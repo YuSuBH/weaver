@@ -13,7 +13,12 @@ import {
 import '@xyflow/react/dist/style.css';
 import type { FoldedGraph, FileNode, Edge as RawEdge } from '@depgraph/core';
 import type { LayoutEngine, LayoutResult } from './layout-engine';
-import { deriveGraphEdges, type DerivedGraphEdge, MAX_VISIBLE_ROWS } from './edges';
+import {
+  deriveGraphEdges,
+  deriveFileFanMetrics,
+  type DerivedGraphEdge,
+  MAX_VISIBLE_ROWS,
+} from './edges';
 import { computeActiveElements } from './selection';
 import { computeRefitViewport } from './viewport';
 import { categoryColour } from './palette';
@@ -366,6 +371,11 @@ export function Canvas({
     return deriveGraphEdges(files, rawEdges, graph, expanded);
   }, [files, rawEdges, graph, expanded]);
 
+  // Derive per-file graph fan-in and fan-out metrics (excluding intra-folder self-edges)
+  const fileFanMetrics = useMemo(() => {
+    return deriveFileFanMetrics(rawEdges, graph);
+  }, [rawEdges, graph]);
+
   // 1-hop selection neighbourhood
   const activeElements = useMemo(() => {
     return computeActiveElements(selection, derivedEdges);
@@ -434,8 +444,9 @@ export function Canvas({
         const name = fileObj ? getFileName(fileObj.path, ln.id) : fid;
         const category = fileObj?.category ?? null;
         const swatchColor = getCategoryColor(category, categories);
-        const fanIn = fileObj?.fanIn ?? 0;
-        const fanOut = fileObj?.fanOut ?? 0;
+        const metrics = fileFanMetrics.get(fid);
+        const fanIn = metrics?.fanIn ?? 0;
+        const fanOut = metrics?.fanOut ?? 0;
         const isRowActive = !activeElements || activeElements.rowIds.has(fid);
         const rowOpacity = isRowActive ? 1 : 0.2;
         const isRowSelected = selection === fid;
@@ -490,6 +501,7 @@ export function Canvas({
     activeElements,
     selection,
     filesById,
+    fileFanMetrics,
     categories,
     handleExpand,
     handleCollapse,

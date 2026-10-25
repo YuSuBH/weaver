@@ -145,3 +145,51 @@ export function deriveGraphEdges(
     };
   });
 }
+
+export interface FileFanMetrics {
+  fanIn: number;
+  fanOut: number;
+}
+
+/**
+ * Computes graph-accurate fan-in and fan-out metrics for each file.
+ * Internal intra-folder edges (where fromNode === toNode) are ignored,
+ * so metrics accurately reflect the external graph connections shown in the graph view.
+ */
+export function deriveFileFanMetrics(
+  rawEdges: Edge[],
+  foldedGraph: FoldedGraph,
+): Map<string, FileFanMetrics> {
+  const fileToNodeId = new Map<string, string>();
+  const metrics = new Map<string, FileFanMetrics>();
+
+  for (const node of foldedGraph.nodes) {
+    for (const fid of node.fileIds) {
+      fileToNodeId.set(fid, node.id);
+      metrics.set(fid, { fanIn: 0, fanOut: 0 });
+    }
+  }
+
+  for (const edge of rawEdges) {
+    const sourceNode = fileToNodeId.get(edge.from);
+    const targetNode = fileToNodeId.get(edge.to);
+
+    // Skip missing nodes and internal intra-folder self-edges
+    if (!sourceNode || !targetNode || sourceNode === targetNode) {
+      continue;
+    }
+
+    const fromMetric = metrics.get(edge.from);
+    if (fromMetric) {
+      fromMetric.fanOut += 1;
+    }
+
+    const toMetric = metrics.get(edge.to);
+    if (toMetric) {
+      toMetric.fanIn += 1;
+    }
+  }
+
+  return metrics;
+}
+

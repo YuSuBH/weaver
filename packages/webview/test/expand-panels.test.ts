@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { foldDirectories, type AnalysisResult, type FoldedGraph } from '@depgraph/core';
 import { ElkLayoutEngine, calculateNodeSize, PANEL_HEADER_HEIGHT, PANEL_ROW_HEIGHT, PANEL_PADDING } from '../src/elk-layout';
-import { deriveGraphEdges } from '../src/edges';
+import { deriveGraphEdges, deriveFileFanMetrics } from '../src/edges';
 import { computeActiveElements } from '../src/selection';
 import {
   computeFitZoom,
@@ -326,6 +326,58 @@ describe('Phase 4B – Expandable Folder Panels', () => {
       // Collapse
       store.collapseNode('src');
       expect(useGraphStore.getState().expanded.has('src')).toBe(false);
+    });
+  });
+
+  describe('Graph-accurate per-file fan-in and fan-out metrics', () => {
+    it('excludes intra-folder self-edges from file fan metrics', () => {
+      const graph = foldDirectories(FIXTURE);
+      const metrics = deriveFileFanMetrics(FIXTURE.edges, graph);
+
+      // In FIXTURE:
+      // f05 and f04 are both in folder 'lib'
+      // Edge f05 -> f04 is internal to 'lib', so it should NOT be counted in f05.fanOut or f04.fanIn
+      // External edges to f04: f01 (src), f02 (src), f06 (ui) => fanIn = 3, fanOut = 0
+      expect(metrics.get('f04')).toEqual({ fanIn: 3, fanOut: 0 });
+
+      // External edges to f05: f02 (src), f03 (src) => fanIn = 2, fanOut = 0 (intra edge ignored)
+      expect(metrics.get('f05')).toEqual({ fanIn: 2, fanOut: 0 });
+    });
+
+    it('accurately matches node fan-in/fan-out on big-repo fixture (e.g. shared/src)', () => {
+      const analysisResult = bigRepoJson as AnalysisResult;
+      const graph = foldDirectories(analysisResult);
+      const metrics = deriveFileFanMetrics(analysisResult.edges, graph);
+
+      const sharedNode = graph.nodes.find((n) => n.label === 'shared/src');
+      expect(sharedNode).toBeDefined();
+      expect(sharedNode!.fanIn).toBe(4);
+      expect(sharedNode!.fanOut).toBe(0);
+
+      // Find files in shared/src
+      const sharedFiles = analysisResult.files.filter((f) => f.folder === 'packages/shared/src');
+      const loggerFile = sharedFiles.find((f) => f.path.endsWith('logger.ts'))!;
+      const errorsFile = sharedFiles.find((f) => f.path.endsWith('errors.ts'))!;
+      const otherFiles = sharedFiles.filter(
+        (f) => !f.path.endsWith('logger.ts') && !f.path.endsWith('errors.ts'),
+      );
+
+      // logger.ts is imported by middleware/logging.ts and src/index.ts (2 incoming external edges)
+      expect(metrics.get(loggerFile.id)).toEqual({ fanIn: 2, fanOut: 0 });
+
+      // errors.ts is imported by middleware/error.ts and src/index.ts (2 incoming external edges)
+      expect(metrics.get(errorsFile.id)).toEqual({ fanIn: 2, fanOut: 0 });
+
+      // Remaining files have 0 external imports and 0 external exports in the graph
+      for (const file of otherFiles) {
+        expect(metrics.get(file.id)).toEqual({ fanIn: 0, fanOut: 0 });
+      }
+
+      // Total incoming matches the node's fanIn (4) and total outgoing matches node's fanOut (0)
+      const totalFanIn = sharedFiles.reduce((acc, f) => acc + (metrics.get(f.id)?.fanIn ?? 0), 0);
+      const totalFanOut = sharedFiles.reduce((acc, f) => acc + (metrics.get(f.id)?.fanOut ?? 0), 0);
+      expect(totalFanIn).toBe(sharedNode!.fanIn);
+      expect(totalFanOut).toBe(sharedNode!.fanOut);
     });
   });
 });
