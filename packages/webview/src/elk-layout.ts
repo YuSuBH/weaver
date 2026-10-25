@@ -8,8 +8,8 @@ import type { LayoutEngine, LayoutResult, LayoutNode, LayoutEdge } from './layou
  * Minimum node width / height constraints to keep labels readable.
  * Labels must be ≥12px at initial fitView, so we ensure generous sizing.
  */
-export const MIN_NODE_WIDTH = 100;
-export const MIN_NODE_HEIGHT = 40;
+export const MIN_NODE_WIDTH = 110;
+export const MIN_NODE_HEIGHT = 52;
 export const NODE_SPACING = 60;
 export const LAYER_SPACING = 80;
 
@@ -35,7 +35,7 @@ export function calculateNodeSize(
     return { width, height };
   }
 
-  const width = Math.max(MIN_NODE_WIDTH, measureLabelWidth(label));
+  const width = Math.max(MIN_NODE_WIDTH, measureLabelWidth(label) + 16);
   const height = Math.max(MIN_NODE_HEIGHT, nodeHeight(fanIn));
   return { width, height };
 }

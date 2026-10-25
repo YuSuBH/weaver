@@ -38,6 +38,12 @@ export interface GraphStore {
   /** Set the analysis result and derive folded graph + categories. */
   setResult: (result: AnalysisResult) => void;
 
+  /** Expand a node into an open panel. */
+  expandNode: (nodeId: string) => void;
+
+  /** Collapse an open panel back to a folded node. */
+  collapseNode: (nodeId: string) => void;
+
   /** Toggle expansion of a folded node. */
   toggleExpanded: (nodeId: string) => void;
 
@@ -78,6 +84,24 @@ export const useGraphStore = create<GraphStore>((set, get) => ({
     const foldedGraph = deriveFoldedGraph(result, expanded);
     const categories = deriveCategories(result);
     set({ result, foldedGraph, categories });
+  },
+
+  expandNode: (nodeId: string) => {
+    const { expanded, result } = get();
+    if (expanded.has(nodeId)) return;
+    const next = new Set(expanded);
+    next.add(nodeId);
+    const foldedGraph = result ? deriveFoldedGraph(result, next) : null;
+    set({ expanded: next, foldedGraph });
+  },
+
+  collapseNode: (nodeId: string) => {
+    const { expanded, result } = get();
+    if (!expanded.has(nodeId)) return;
+    const next = new Set(expanded);
+    next.delete(nodeId);
+    const foldedGraph = result ? deriveFoldedGraph(result, next) : null;
+    set({ expanded: next, foldedGraph });
   },
 
   toggleExpanded: (nodeId: string) => {

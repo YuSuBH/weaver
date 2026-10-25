@@ -70,7 +70,7 @@ function FoldedNodeComponent({ data }: NodeProps<Node<FoldedNodeData>>) {
   return (
     <div
       onClick={handleClick}
-      className={`folded-node ${data.isSelected ? 'folded-node--selected' : ''}`}
+      className={`folded-node nodrag nopan ${data.isSelected ? 'folded-node--selected' : ''}`}
       style={{
         width: '100%',
         height: '100%',
@@ -86,11 +86,15 @@ function FoldedNodeComponent({ data }: NodeProps<Node<FoldedNodeData>>) {
         className="graph-handle"
       />
       <div className="folded-node__content">
-        <span className="folded-node__label">{data.label}</span>
-        <span className="folded-node__count">{data.fileCount}</span>
-        <span className="folded-node__metrics">
-          ↓{data.fanIn} ↑{data.fanOut}
-        </span>
+        <div className="folded-node__label" title={data.label}>
+          {data.label}
+        </div>
+        <div className="folded-node__meta">
+          <span className="folded-node__count">{data.fileCount}</span>
+          <span className="folded-node__metrics">
+            ↓{data.fanIn} ↑{data.fanOut}
+          </span>
+        </div>
       </div>
       <Handle
         type="source"
@@ -143,7 +147,7 @@ function PanelNodeComponent({ data }: NodeProps<Node<PanelNodeData>>) {
 
   return (
     <div
-      className={`panel-node ${data.isSelected ? 'panel-node--selected' : ''}`}
+      className={`panel-node nodrag nopan ${data.isSelected ? 'panel-node--selected' : ''}`}
       style={{
         width: '100%',
         height: '100%',
@@ -313,6 +317,8 @@ export interface CanvasProps {
   layoutEngine: LayoutEngine;
   onSelect: (id: string | null) => void;
   onToggleExpand: (id: string) => void;
+  onExpand?: (id: string) => void;
+  onCollapse?: (id: string) => void;
 }
 
 export function Canvas({
@@ -325,7 +331,11 @@ export function Canvas({
   layoutEngine,
   onSelect,
   onToggleExpand,
+  onExpand,
+  onCollapse,
 }: CanvasProps) {
+  const handleExpand = onExpand ?? onToggleExpand;
+  const handleCollapse = onCollapse ?? onToggleExpand;
   const [layoutResult, setLayoutResult] = useState<LayoutResult | null>(null);
 
   // Layout re-computes whenever graph or expanded changes
@@ -390,7 +400,7 @@ export function Canvas({
             fanOut,
             opacity: nodeOpacity,
             isSelected: isNodeSelected,
-            onExpand: onToggleExpand,
+            onExpand: handleExpand,
             onSelect,
           } satisfies FoldedNodeData,
           style: { width: ln.width, height: ln.height },
@@ -451,7 +461,7 @@ export function Canvas({
           overflowCount,
           overflowOpacity,
           isOverflowSelected,
-          onCollapse: onToggleExpand,
+          onCollapse: handleCollapse,
           onSelect,
         } satisfies PanelNodeData,
         style: { width: ln.width, height: ln.height },
@@ -469,7 +479,8 @@ export function Canvas({
     selection,
     filesById,
     categories,
-    onToggleExpand,
+    handleExpand,
+    handleCollapse,
     onSelect,
   ]);
 
@@ -506,6 +517,12 @@ export function Canvas({
         nodes={rfNodes}
         edges={rfEdges}
         nodeTypes={nodeTypes}
+        onNodeClick={(_event, node) => {
+          if (node.type === 'folded') {
+            handleExpand(node.id);
+            onSelect(node.id);
+          }
+        }}
         onPaneClick={() => onSelect(null)}
         nodesDraggable={false}
         nodesConnectable={false}

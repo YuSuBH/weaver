@@ -19,6 +19,8 @@ export function Shell() {
   const categories = useGraphStore((s) => s.categories);
   const setSelection = useGraphStore((s) => s.setSelection);
   const toggleExpanded = useGraphStore((s) => s.toggleExpanded);
+  const expandNode = useGraphStore((s) => s.expandNode);
+  const collapseNode = useGraphStore((s) => s.collapseNode);
 
   // Stable layout engine instance (never recreated).
   const layoutEngine = useMemo(() => new ElkLayoutEngine(), []);
@@ -39,6 +41,8 @@ export function Shell() {
               layoutEngine={layoutEngine}
               onSelect={setSelection}
               onToggleExpand={toggleExpanded}
+              onExpand={expandNode}
+              onCollapse={collapseNode}
             />
           </ReactFlowProvider>
         ) : (

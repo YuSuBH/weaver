@@ -306,4 +306,26 @@ describe('Phase 4B – Expandable Folder Panels', () => {
       expect(active).toBeNull();
     });
   });
+
+  describe('Store expandNode and collapseNode actions', () => {
+    it('expandNode adds node to expanded idempotently and collapseNode removes it', async () => {
+      const { useGraphStore } = await import('../src/store');
+      const store = useGraphStore.getState();
+
+      store.setResult(FIXTURE);
+      expect(useGraphStore.getState().expanded.has('src')).toBe(false);
+
+      // Expand
+      store.expandNode('src');
+      expect(useGraphStore.getState().expanded.has('src')).toBe(true);
+
+      // Calling expand again is idempotent
+      store.expandNode('src');
+      expect(useGraphStore.getState().expanded.has('src')).toBe(true);
+
+      // Collapse
+      store.collapseNode('src');
+      expect(useGraphStore.getState().expanded.has('src')).toBe(false);
+    });
+  });
 });
