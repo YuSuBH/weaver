@@ -12,7 +12,7 @@ import {
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import type { FoldedGraph, FoldedEdge } from '@depgraph/core';
-import type { LayoutEngine, LayoutResult } from './layout-engine.ts';
+import type { LayoutEngine, LayoutResult } from './layout-engine';
 
 // ---------------------------------------------------------------------------
 // Custom node component

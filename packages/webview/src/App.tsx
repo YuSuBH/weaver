@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Shell } from './Shell.tsx';
-import { useGraphStore } from './store.ts';
-import type { DataSource } from './data-source.ts';
+import { Shell } from './Shell';
+import { useGraphStore } from './store';
+import type { DataSource } from './data-source';
 import './index.css';
 
 export interface AppProps {

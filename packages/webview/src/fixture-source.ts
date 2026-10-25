@@ -1,5 +1,5 @@
 import type { AnalysisResult } from '@depgraph/core';
-import type { DataSource } from './data-source.ts';
+import type { DataSource } from './data-source';
 import fixture from '../fixtures/big-repo.json';
 
 /**

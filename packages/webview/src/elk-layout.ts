@@ -2,7 +2,7 @@ import ELK from 'elkjs/lib/elk.bundled.js';
 import type { ElkNode, ElkExtendedEdge } from 'elkjs/lib/elk.bundled.js';
 import { nodeHeight, measureLabelWidth } from '@depgraph/core';
 import type { FoldedGraph } from '@depgraph/core';
-import type { LayoutEngine, LayoutResult, LayoutNode, LayoutEdge } from './layout-engine.ts';
+import type { LayoutEngine, LayoutResult, LayoutNode, LayoutEdge } from './layout-engine';
 
 /**
  * Minimum node width / height constraints to keep labels readable.

@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
 import { ReactFlowProvider } from '@xyflow/react';
-import { useGraphStore } from './store.ts';
-import { LeftRail } from './LeftRail.tsx';
-import { Canvas } from './Canvas.tsx';
-import { DetailPane } from './DetailPane.tsx';
-import { ElkLayoutEngine } from './elk-layout.ts';
+import { useGraphStore } from './store';
+import { LeftRail } from './LeftRail';
+import { Canvas } from './Canvas';
+import { DetailPane } from './DetailPane';
+import { ElkLayoutEngine } from './elk-layout';
 
 /**
  * Shell – the three-column CSS grid layout.
