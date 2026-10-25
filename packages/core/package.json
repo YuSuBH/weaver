@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "ignore": "^7.0.14",
+    "typescript": "^5.9.3",
     "zod": "^3.24.2"
   }
 }

@@ -3,7 +3,7 @@ import { z } from 'zod';
 export const UnresolvedReasonSchema = z.enum([
   'file-not-found',
   'alias-unmatched',
-  'unsupportedextension',
+  'unsupported-extension',
   'outside-root',
   'non-literal',
   'parse-error',

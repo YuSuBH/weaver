@@ -1,2 +1,5 @@
 export * from './contract.js';
 export * from './walker.js';
+export * from './extractor.js';
+export * from './resolver.js';
+export * from './graph.js';
