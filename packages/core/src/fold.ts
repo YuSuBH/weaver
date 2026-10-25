@@ -17,8 +17,8 @@
  *     from the ORIGINAL directory list (fresh each iteration).
  *  4. Enforce: no node has fileCount < 2 unless it is the only node (sole
  *     file in the whole repo). Any remaining single-file node is merged up.
- *  5. FoldedNode.fanIn / fanOut = distinct external files (outside the node)
- *     that import-into / are-imported-from files inside the node.
+ *  5. FoldedNode.fanIn / fanOut = total external graph edges entering /
+ *     leaving files inside this node (excluding intra-node self-edges).
  *  6. Labels: shortest unique path suffix (last 1, 2, 3 … segments). '.'
  *     root nodes use '.' as their label.
  *  7. Edges between folded nodes are aggregated (weight = file-level edges),
@@ -42,13 +42,13 @@ export interface FoldedNode {
   /** Number of source files in this node. */
   fileCount: number;
   /**
-   * Count of distinct files OUTSIDE this node that import INTO files inside
-   * it (computed from the original deduped edge list).
+   * Count of external edges entering files inside this node from outside
+   * (computed from the deduplicated edge list, excluding intra-node self-edges).
    */
   fanIn: number;
   /**
-   * Count of distinct files OUTSIDE this node that are imported FROM files
-   * inside it (computed from the original deduped edge list).
+   * Count of external edges leaving files inside this node to files outside
+   * (computed from the deduplicated edge list, excluding intra-node self-edges).
    */
   fanOut: number;
   /** Shortest unique path suffix that distinguishes this node from all others. */
@@ -241,13 +241,13 @@ function buildEdgesAndFan(
   edges: Edge[],
 ): {
   foldedEdges: FoldedEdge[];
-  fanIn: Map<string, Set<string>>;
-  fanOut: Map<string, Set<string>>;
+  fanIn: Map<string, number>;
+  fanOut: Map<string, number>;
 } {
-  // fanIn[nodeId] = set of external file IDs that import INTO this node.
-  const fanIn = new Map<string, Set<string>>();
-  // fanOut[nodeId] = set of external file IDs that this node imports FROM.
-  const fanOut = new Map<string, Set<string>>();
+  // fanIn[nodeId] = total count of external edges entering this node.
+  const fanIn = new Map<string, number>();
+  // fanOut[nodeId] = total count of external edges leaving this node.
+  const fanOut = new Map<string, number>();
 
   // Aggregated edge weights: key = "fromNodeId\0toNodeId" → count
   const edgeWeights = new Map<string, number>();
@@ -262,13 +262,11 @@ function buildEdgesAndFan(
     const key = `${fromNode}\0${toNode}`;
     edgeWeights.set(key, (edgeWeights.get(key) ?? 0) + 1);
 
-    // fanOut: external files imported by fromNode.
-    if (!fanOut.has(fromNode)) fanOut.set(fromNode, new Set());
-    fanOut.get(fromNode)!.add(edge.from); // the file doing the importing is "outside" toNode
+    // fanOut: external edges leaving fromNode.
+    fanOut.set(fromNode, (fanOut.get(fromNode) ?? 0) + 1);
 
-    // fanIn: external files importing into toNode.
-    if (!fanIn.has(toNode)) fanIn.set(toNode, new Set());
-    fanIn.get(toNode)!.add(edge.from);
+    // fanIn: external edges entering toNode.
+    fanIn.set(toNode, (fanIn.get(toNode) ?? 0) + 1);
   }
 
   // Build sorted FoldedEdge list.
@@ -398,8 +396,8 @@ export function foldDirectories(
       folder,
       fileIds,
       fileCount: fileIds.length,
-      fanIn: fanIn.get(folder)?.size ?? 0,
-      fanOut: fanOut.get(folder)?.size ?? 0,
+      fanIn: fanIn.get(folder) ?? 0,
+      fanOut: fanOut.get(folder) ?? 0,
       label: labelMap.get(folder) ?? folder,
     };
   });

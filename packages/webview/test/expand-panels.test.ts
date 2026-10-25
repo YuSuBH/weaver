@@ -379,5 +379,18 @@ describe('Phase 4B – Expandable Folder Panels', () => {
       expect(totalFanIn).toBe(sharedNode!.fanIn);
       expect(totalFanOut).toBe(sharedNode!.fanOut);
     });
+
+    it('every node fanIn and fanOut strictly equals the sum of its files fanIn and fanOut', () => {
+      const analysisResult = bigRepoJson as AnalysisResult;
+      const graph = foldDirectories(analysisResult);
+      const metrics = deriveFileFanMetrics(analysisResult.edges, graph);
+
+      for (const node of graph.nodes) {
+        const sumFanIn = node.fileIds.reduce((sum, fid) => sum + (metrics.get(fid)?.fanIn ?? 0), 0);
+        const sumFanOut = node.fileIds.reduce((sum, fid) => sum + (metrics.get(fid)?.fanOut ?? 0), 0);
+        expect(node.fanIn, `Node "${node.label}" fanIn matches sum of file fanIns`).toBe(sumFanIn);
+        expect(node.fanOut, `Node "${node.label}" fanOut matches sum of file fanOuts`).toBe(sumFanOut);
+      }
+    });
   });
 });

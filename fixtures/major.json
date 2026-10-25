@@ -1,0 +1,1893 @@
+{
+  "coverage": {
+    "excluded": 0,
+    "external": 139,
+    "failures": [
+      {
+        "count": 2,
+        "examples": [
+          {
+            "from": "server/src/index.ts",
+            "specifier": "http"
+          },
+          {
+            "from": "server/src/websocket/yjsServer.ts",
+            "specifier": "http"
+          }
+        ],
+        "reason": "file-not-found"
+      },
+      {
+        "count": 4,
+        "examples": [
+          {
+            "from": "client/src/App.tsx",
+            "specifier": "./index.css"
+          },
+          {
+            "from": "client/src/components/common/Button.tsx",
+            "specifier": "./Button.css"
+          },
+          {
+            "from": "client/src/components/Whiteboard/CollabWhiteboard.tsx",
+            "specifier": "tldraw/tldraw.css"
+          },
+          {
+            "from": "client/src/main.tsx",
+            "specifier": "./index.css"
+          }
+        ],
+        "reason": "unsupported-extension"
+      }
+    ],
+    "reexports": {
+      "found": 2,
+      "resolved": 2
+    },
+    "resolvedInternal": 151,
+    "unresolved": 6
+  },
+  "edges": [
+    {
+      "from": "file:client/src/App.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/Chat/ChatPanel.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/App.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/common/index.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/App.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/Editor/CodeEditor.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/App.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/Header/Header.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/App.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/IDE/LeftSidebar.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/App.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/IDE/StatusBar.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/App.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/IDE/TabBar.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/App.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/Lobby/LobbyPage.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/App.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/Output/OutputPanel.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/App.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/Permissions/KickedNotificationModal.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/App.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/Whiteboard/CollabWhiteboard.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/App.tsx",
+      "kind": "import",
+      "to": "file:client/src/hooks/useIDEState.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Chat/AIChatTab.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/Chat/ChatInput.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Chat/AIChatTab.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/Chat/ChatMessageItem.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Chat/AIChatTab.tsx",
+      "kind": "import",
+      "to": "file:client/src/utils/chatUtils.ts",
+      "typeOnly": true
+    },
+    {
+      "from": "file:client/src/components/Chat/AIChatTab.tsx",
+      "kind": "import",
+      "to": "file:client/src/utils/collaborators.ts",
+      "typeOnly": true
+    },
+    {
+      "from": "file:client/src/components/Chat/ChatHeader.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/common/index.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Chat/ChatHeader.tsx",
+      "kind": "import",
+      "to": "file:client/src/utils/chatUtils.ts",
+      "typeOnly": true
+    },
+    {
+      "from": "file:client/src/components/Chat/ChatInput.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/common/index.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Chat/ChatMessageItem.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/Chat/CodeBlock.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Chat/ChatMessageItem.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/common/index.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Chat/ChatMessageItem.tsx",
+      "kind": "import",
+      "to": "file:client/src/utils/chatUtils.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Chat/ChatPanel.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/Chat/AIChatTab.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Chat/ChatPanel.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/Chat/ChatHeader.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Chat/ChatPanel.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/Chat/GroupChatTab.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Chat/ChatPanel.tsx",
+      "kind": "import",
+      "to": "file:client/src/hooks/useAIStream.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Chat/ChatPanel.tsx",
+      "kind": "import",
+      "to": "file:client/src/hooks/useApplyCode.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Chat/ChatPanel.tsx",
+      "kind": "import",
+      "to": "file:client/src/hooks/useChatResize.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Chat/ChatPanel.tsx",
+      "kind": "import",
+      "to": "file:client/src/utils/chatUtils.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Chat/ChatPanel.tsx",
+      "kind": "import",
+      "to": "file:client/src/utils/collaborators.ts",
+      "typeOnly": true
+    },
+    {
+      "from": "file:client/src/components/Chat/CodeBlock.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/common/index.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Chat/GroupChatTab.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/Chat/ChatInput.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Chat/GroupChatTab.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/Chat/ChatMessageItem.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Chat/GroupChatTab.tsx",
+      "kind": "import",
+      "to": "file:client/src/utils/chatUtils.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Chat/GroupChatTab.tsx",
+      "kind": "import",
+      "to": "file:client/src/utils/collaborators.ts",
+      "typeOnly": true
+    },
+    {
+      "from": "file:client/src/components/common/index.ts",
+      "kind": "reexport",
+      "to": "file:client/src/components/common/Button.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Editor/CodeEditor.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/Permissions/PermissionBanner.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Editor/CodeEditor.tsx",
+      "kind": "import",
+      "to": "file:client/src/hooks/useIDEState.ts",
+      "typeOnly": true
+    },
+    {
+      "from": "file:client/src/components/Editor/CodeEditor.tsx",
+      "kind": "import",
+      "to": "file:client/src/types/permissions.ts",
+      "typeOnly": true
+    },
+    {
+      "from": "file:client/src/components/Editor/CodeEditor.tsx",
+      "kind": "import",
+      "to": "file:client/src/utils/cursorStyles.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Editor/CodeEditor.tsx",
+      "kind": "import",
+      "to": "file:client/src/utils/languageDetection.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Editor/CodeEditor.tsx",
+      "kind": "import",
+      "to": "file:client/src/utils/serverHealth.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Editor/CodeEditor.tsx",
+      "kind": "import",
+      "to": "file:client/src/utils/yMonacoBinding.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/FileExplorer/FileExplorer.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/FileExplorer/FileExplorerDropOverlay.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/FileExplorer/FileExplorer.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/FileExplorer/FileExplorerToast.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/FileExplorer/FileExplorer.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/FileExplorer/FileExplorerToolbar.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/FileExplorer/FileExplorer.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/FileExplorer/FileItem.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/FileExplorer/FileExplorer.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/FileExplorer/ImportZipModal.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/FileExplorer/FileExplorer.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/FileExplorer/NewFileInput.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/FileExplorer/FileExplorer.tsx",
+      "kind": "import",
+      "to": "file:client/src/hooks/useFileExplorer.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/FileExplorer/FileExplorer.tsx",
+      "kind": "import",
+      "to": "file:client/src/utils/collaborators.ts",
+      "typeOnly": true
+    },
+    {
+      "from": "file:client/src/components/FileExplorer/FileExplorer.tsx",
+      "kind": "import",
+      "to": "file:client/src/utils/languageDetection.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/FileExplorer/FileExplorerToast.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/common/index.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/FileExplorer/FileExplorerToolbar.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/common/index.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/FileExplorer/FileItem.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/common/index.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/FileExplorer/FileItem.tsx",
+      "kind": "import",
+      "to": "file:client/src/utils/collaborators.ts",
+      "typeOnly": true
+    },
+    {
+      "from": "file:client/src/components/FileExplorer/ImportZipModal.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/common/index.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/FileExplorer/ImportZipModal.tsx",
+      "kind": "import",
+      "to": "file:client/src/utils/languageDetection.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/FileExplorer/ImportZipModal.tsx",
+      "kind": "import",
+      "to": "file:client/src/utils/zipUtils.ts",
+      "typeOnly": true
+    },
+    {
+      "from": "file:client/src/components/FileExplorer/NewFileInput.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/common/index.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Header/ExecutionInfoModal.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/common/index.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Header/Header.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/common/index.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Header/Header.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/Header/ExecutionInfoModal.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Header/Header.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/Header/RunConfigPopover.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Header/Header.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/Permissions/PermissionBadges.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Header/Header.tsx",
+      "kind": "import",
+      "to": "file:client/src/hooks/useIDEState.ts",
+      "typeOnly": true
+    },
+    {
+      "from": "file:client/src/components/Header/Header.tsx",
+      "kind": "import",
+      "to": "file:client/src/hooks/useYjs.ts",
+      "typeOnly": true
+    },
+    {
+      "from": "file:client/src/components/Header/Header.tsx",
+      "kind": "import",
+      "to": "file:client/src/types/permissions.ts",
+      "typeOnly": true
+    },
+    {
+      "from": "file:client/src/components/Header/Header.tsx",
+      "kind": "import",
+      "to": "file:client/src/utils/collaborators.ts",
+      "typeOnly": true
+    },
+    {
+      "from": "file:client/src/components/Header/RunConfigPopover.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/common/index.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Header/RunConfigPopover.tsx",
+      "kind": "import",
+      "to": "file:client/src/utils/languageDetection.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/IDE/LeftSidebar.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/common/index.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/IDE/LeftSidebar.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/FileExplorer/FileExplorer.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/IDE/LeftSidebar.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/Sidebar/RoomInfo.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/IDE/LeftSidebar.tsx",
+      "kind": "import",
+      "to": "file:client/src/hooks/useIDEState.ts",
+      "typeOnly": true
+    },
+    {
+      "from": "file:client/src/components/IDE/LeftSidebar.tsx",
+      "kind": "import",
+      "to": "file:client/src/types/permissions.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/IDE/LeftSidebar.tsx",
+      "kind": "import",
+      "to": "file:client/src/utils/collaborators.ts",
+      "typeOnly": true
+    },
+    {
+      "from": "file:client/src/components/IDE/StatusBar.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/common/index.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Lobby/LobbyPage.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/common/index.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Lobby/LobbyPage.tsx",
+      "kind": "import",
+      "to": "file:client/src/utils/collaborators.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Lobby/LobbyPage.tsx",
+      "kind": "import",
+      "to": "file:client/src/utils/serverHealth.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Output/OutputContent.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/Output/PeerRunBanner.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Output/OutputContent.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/Output/PeerRunToast.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Output/OutputContent.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/Output/StdinRow.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Output/OutputContent.tsx",
+      "kind": "import",
+      "to": "file:client/src/types/execution.ts",
+      "typeOnly": true
+    },
+    {
+      "from": "file:client/src/components/Output/OutputHeader.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/common/index.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Output/OutputHeader.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/Output/PeerRunsDropdown.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Output/OutputHeader.tsx",
+      "kind": "import",
+      "to": "file:client/src/types/execution.ts",
+      "typeOnly": true
+    },
+    {
+      "from": "file:client/src/components/Output/OutputHeader.tsx",
+      "kind": "import",
+      "to": "file:client/src/utils/outputUtils.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Output/OutputPanel.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/Output/OutputContent.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Output/OutputPanel.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/Output/OutputHeader.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Output/OutputPanel.tsx",
+      "kind": "import",
+      "to": "file:client/src/hooks/useEofDetection.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Output/OutputPanel.tsx",
+      "kind": "import",
+      "to": "file:client/src/hooks/useResizable.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Output/OutputPanel.tsx",
+      "kind": "import",
+      "to": "file:client/src/types/execution.ts",
+      "typeOnly": true
+    },
+    {
+      "from": "file:client/src/components/Output/PeerRunBanner.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/common/index.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Output/PeerRunBanner.tsx",
+      "kind": "import",
+      "to": "file:client/src/types/execution.ts",
+      "typeOnly": true
+    },
+    {
+      "from": "file:client/src/components/Output/PeerRunBanner.tsx",
+      "kind": "import",
+      "to": "file:client/src/utils/outputUtils.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Output/PeerRunsDropdown.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/common/index.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Output/PeerRunsDropdown.tsx",
+      "kind": "import",
+      "to": "file:client/src/types/execution.ts",
+      "typeOnly": true
+    },
+    {
+      "from": "file:client/src/components/Output/PeerRunToast.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/common/index.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Output/PeerRunToast.tsx",
+      "kind": "import",
+      "to": "file:client/src/types/execution.ts",
+      "typeOnly": true
+    },
+    {
+      "from": "file:client/src/components/Output/StdinRow.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/common/index.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Permissions/KickConfirmModal.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/common/index.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Permissions/KickConfirmModal.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/Permissions/PermissionBadges.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Permissions/KickConfirmModal.tsx",
+      "kind": "import",
+      "to": "file:client/src/types/permissions.ts",
+      "typeOnly": true
+    },
+    {
+      "from": "file:client/src/components/Permissions/KickedNotificationModal.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/common/index.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Permissions/KickedNotificationModal.tsx",
+      "kind": "import",
+      "to": "file:client/src/types/permissions.ts",
+      "typeOnly": true
+    },
+    {
+      "from": "file:client/src/components/Permissions/ManagePermissionsModal.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/common/index.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Permissions/ManagePermissionsModal.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/Permissions/KickConfirmModal.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Permissions/ManagePermissionsModal.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/Permissions/PermissionBadges.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Permissions/ManagePermissionsModal.tsx",
+      "kind": "import",
+      "to": "file:client/src/types/permissions.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Permissions/ManagePermissionsModal.tsx",
+      "kind": "import",
+      "to": "file:client/src/utils/collaborators.ts",
+      "typeOnly": true
+    },
+    {
+      "from": "file:client/src/components/Permissions/PermissionBadges.tsx",
+      "kind": "import",
+      "to": "file:client/src/types/permissions.ts",
+      "typeOnly": true
+    },
+    {
+      "from": "file:client/src/components/Permissions/PermissionBanner.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/common/index.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Permissions/PermissionBanner.tsx",
+      "kind": "import",
+      "to": "file:client/src/types/permissions.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Sidebar/RoomInfo.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/common/index.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Sidebar/RoomInfo.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/Permissions/KickConfirmModal.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Sidebar/RoomInfo.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/Permissions/ManagePermissionsModal.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Sidebar/RoomInfo.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/Permissions/PermissionBadges.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Sidebar/RoomInfo.tsx",
+      "kind": "import",
+      "to": "file:client/src/types/permissions.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Sidebar/RoomInfo.tsx",
+      "kind": "import",
+      "to": "file:client/src/utils/collaborators.ts",
+      "typeOnly": true
+    },
+    {
+      "from": "file:client/src/components/Whiteboard/CollabWhiteboard.tsx",
+      "kind": "import",
+      "to": "file:client/src/components/common/index.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/components/Whiteboard/CollabWhiteboard.tsx",
+      "kind": "import",
+      "to": "file:client/src/utils/collaborators.ts",
+      "typeOnly": true
+    },
+    {
+      "from": "file:client/src/hooks/useAIStream.ts",
+      "kind": "import",
+      "to": "file:client/src/utils/chatUtils.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/hooks/useAIStream.ts",
+      "kind": "import",
+      "to": "file:client/src/utils/collaborators.ts",
+      "typeOnly": true
+    },
+    {
+      "from": "file:client/src/hooks/useApplyCode.ts",
+      "kind": "import",
+      "to": "file:client/src/utils/applyCodeSnippet.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/hooks/useCodeExecution.ts",
+      "kind": "import",
+      "to": "file:client/src/types/execution.ts",
+      "typeOnly": true
+    },
+    {
+      "from": "file:client/src/hooks/useCodeExecution.ts",
+      "kind": "import",
+      "to": "file:client/src/utils/collaborators.ts",
+      "typeOnly": true
+    },
+    {
+      "from": "file:client/src/hooks/useCodeExecution.ts",
+      "kind": "import",
+      "to": "file:client/src/utils/languageDetection.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/hooks/useEofDetection.ts",
+      "kind": "import",
+      "to": "file:client/src/types/execution.ts",
+      "typeOnly": true
+    },
+    {
+      "from": "file:client/src/hooks/useFileExplorer.ts",
+      "kind": "import",
+      "to": "file:client/src/components/FileExplorer/FileExplorerToast.tsx",
+      "typeOnly": true
+    },
+    {
+      "from": "file:client/src/hooks/useFileExplorer.ts",
+      "kind": "import",
+      "to": "file:client/src/utils/collaborators.ts",
+      "typeOnly": true
+    },
+    {
+      "from": "file:client/src/hooks/useFileExplorer.ts",
+      "kind": "import",
+      "to": "file:client/src/utils/zipUtils.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/hooks/useIDEState.ts",
+      "kind": "import",
+      "to": "file:client/src/components/Chat/ChatPanel.tsx",
+      "typeOnly": true
+    },
+    {
+      "from": "file:client/src/hooks/useIDEState.ts",
+      "kind": "import",
+      "to": "file:client/src/hooks/useCodeExecution.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/hooks/useIDEState.ts",
+      "kind": "import",
+      "to": "file:client/src/hooks/usePermissions.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/hooks/useIDEState.ts",
+      "kind": "import",
+      "to": "file:client/src/hooks/useYjs.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/hooks/useIDEState.ts",
+      "kind": "import",
+      "to": "file:client/src/utils/languageDetection.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/hooks/useIDEState.ts",
+      "kind": "import",
+      "to": "file:client/src/utils/serverHealth.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/hooks/usePermissions.ts",
+      "kind": "import",
+      "to": "file:client/src/types/permissions.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/hooks/usePermissions.ts",
+      "kind": "import",
+      "to": "file:client/src/utils/collaborators.ts",
+      "typeOnly": true
+    },
+    {
+      "from": "file:client/src/hooks/useYjs.ts",
+      "kind": "import",
+      "to": "file:client/src/utils/collaborators.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:client/src/main.tsx",
+      "kind": "import",
+      "to": "file:client/src/App.tsx",
+      "typeOnly": false
+    },
+    {
+      "from": "file:server/src/index.ts",
+      "kind": "import",
+      "to": "file:server/src/routes/ai.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:server/src/index.ts",
+      "kind": "import",
+      "to": "file:server/src/routes/execute.ts",
+      "typeOnly": false
+    },
+    {
+      "from": "file:server/src/index.ts",
+      "kind": "import",
+      "to": "file:server/src/websocket/yjsServer.ts",
+      "typeOnly": false
+    }
+  ],
+  "files": [
+    {
+      "category": "config",
+      "fanIn": 0,
+      "fanOut": 0,
+      "folder": "client",
+      "hash": "4e863d67d133cee618be0614d37a9beb0b3f5dc6",
+      "id": "file:client/eslint.config.js",
+      "lines": 23,
+      "path": "client/eslint.config.js",
+      "reachedByFramework": false
+    },
+    {
+      "category": "entry",
+      "fanIn": 1,
+      "fanOut": 12,
+      "folder": "client/src",
+      "hash": "18390d1829bf8815e881f299bd1187a8ddddd149",
+      "id": "file:client/src/App.tsx",
+      "lines": 298,
+      "path": "client/src/App.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 4,
+      "folder": "client/src/components/Chat",
+      "hash": "64da4bfb5aeb265ecda27f08b67aa11666f3d471",
+      "id": "file:client/src/components/Chat/AIChatTab.tsx",
+      "lines": 127,
+      "path": "client/src/components/Chat/AIChatTab.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 2,
+      "folder": "client/src/components/Chat",
+      "hash": "e6485146319cd8e50631d15b04c6765139fe9dca",
+      "id": "file:client/src/components/Chat/ChatHeader.tsx",
+      "lines": 73,
+      "path": "client/src/components/Chat/ChatHeader.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 2,
+      "fanOut": 1,
+      "folder": "client/src/components/Chat",
+      "hash": "06e40dd4fc5a6f2232ba4476badb831426aa62a7",
+      "id": "file:client/src/components/Chat/ChatInput.tsx",
+      "lines": 114,
+      "path": "client/src/components/Chat/ChatInput.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 2,
+      "fanOut": 3,
+      "folder": "client/src/components/Chat",
+      "hash": "97e026d2e3272463d1ed76f494ce720a227373df",
+      "id": "file:client/src/components/Chat/ChatMessageItem.tsx",
+      "lines": 160,
+      "path": "client/src/components/Chat/ChatMessageItem.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 2,
+      "fanOut": 8,
+      "folder": "client/src/components/Chat",
+      "hash": "9129610e5387347c8dd68917eddcdf19a4cbc269",
+      "id": "file:client/src/components/Chat/ChatPanel.tsx",
+      "lines": 126,
+      "path": "client/src/components/Chat/ChatPanel.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 1,
+      "folder": "client/src/components/Chat",
+      "hash": "fb3f8d9884444dd16127616a5d25b41e74007626",
+      "id": "file:client/src/components/Chat/CodeBlock.tsx",
+      "lines": 141,
+      "path": "client/src/components/Chat/CodeBlock.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 4,
+      "folder": "client/src/components/Chat",
+      "hash": "5464908fc8fd62a26779e2c53061b2684beafd48",
+      "id": "file:client/src/components/Chat/GroupChatTab.tsx",
+      "lines": 110,
+      "path": "client/src/components/Chat/GroupChatTab.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 0,
+      "folder": "client/src/components/common",
+      "hash": "428ac3d67b1d6285fab287f7ec4def2db328fd2a",
+      "id": "file:client/src/components/common/Button.tsx",
+      "lines": 88,
+      "path": "client/src/components/common/Button.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": "entry",
+      "fanIn": 27,
+      "fanOut": 1,
+      "folder": "client/src/components/common",
+      "hash": "9b890ab4ab70fac8220ea4cd5cbe79713e06a7ff",
+      "id": "file:client/src/components/common/index.ts",
+      "lines": 3,
+      "path": "client/src/components/common/index.ts",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 7,
+      "folder": "client/src/components/Editor",
+      "hash": "d6cb071d7bc3e0a1af1bf64bee5063ac0a29b620",
+      "id": "file:client/src/components/Editor/CodeEditor.tsx",
+      "lines": 247,
+      "path": "client/src/components/Editor/CodeEditor.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 9,
+      "folder": "client/src/components/FileExplorer",
+      "hash": "7f20713c420fc600c31bdd6902269f0f1fda28a0",
+      "id": "file:client/src/components/FileExplorer/FileExplorer.tsx",
+      "lines": 170,
+      "path": "client/src/components/FileExplorer/FileExplorer.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 0,
+      "folder": "client/src/components/FileExplorer",
+      "hash": "7ea5bad098a14bd44d7d5cc7ea37b1034b928056",
+      "id": "file:client/src/components/FileExplorer/FileExplorerDropOverlay.tsx",
+      "lines": 21,
+      "path": "client/src/components/FileExplorer/FileExplorerDropOverlay.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 2,
+      "fanOut": 1,
+      "folder": "client/src/components/FileExplorer",
+      "hash": "d506f8da927900cb8dc6104d01be126a73a178dc",
+      "id": "file:client/src/components/FileExplorer/FileExplorerToast.tsx",
+      "lines": 35,
+      "path": "client/src/components/FileExplorer/FileExplorerToast.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 1,
+      "folder": "client/src/components/FileExplorer",
+      "hash": "e685849033b5014f7bc7caf7a051fb402a9ad20e",
+      "id": "file:client/src/components/FileExplorer/FileExplorerToolbar.tsx",
+      "lines": 89,
+      "path": "client/src/components/FileExplorer/FileExplorerToolbar.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 2,
+      "folder": "client/src/components/FileExplorer",
+      "hash": "97d51f7b1c9283bf5fbfaba754cdfd2355c09f99",
+      "id": "file:client/src/components/FileExplorer/FileItem.tsx",
+      "lines": 104,
+      "path": "client/src/components/FileExplorer/FileItem.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 3,
+      "folder": "client/src/components/FileExplorer",
+      "hash": "bd9e84722d63d3e6c57bd926ab680f16aae4532d",
+      "id": "file:client/src/components/FileExplorer/ImportZipModal.tsx",
+      "lines": 201,
+      "path": "client/src/components/FileExplorer/ImportZipModal.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 1,
+      "folder": "client/src/components/FileExplorer",
+      "hash": "15fc952cd20e2159e288e0d72d5046f2ae912a79",
+      "id": "file:client/src/components/FileExplorer/NewFileInput.tsx",
+      "lines": 73,
+      "path": "client/src/components/FileExplorer/NewFileInput.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 1,
+      "folder": "client/src/components/Header",
+      "hash": "79ec7a9b53de68b88cc0f546c699f14b2ec0bfd3",
+      "id": "file:client/src/components/Header/ExecutionInfoModal.tsx",
+      "lines": 62,
+      "path": "client/src/components/Header/ExecutionInfoModal.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 8,
+      "folder": "client/src/components/Header",
+      "hash": "7f9a76dce450b85885755d19b69e0431f7e8ca52",
+      "id": "file:client/src/components/Header/Header.tsx",
+      "lines": 344,
+      "path": "client/src/components/Header/Header.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 2,
+      "folder": "client/src/components/Header",
+      "hash": "3c4195349ad17a2f4c07fbc09d76a4d191ccce4e",
+      "id": "file:client/src/components/Header/RunConfigPopover.tsx",
+      "lines": 139,
+      "path": "client/src/components/Header/RunConfigPopover.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 6,
+      "folder": "client/src/components/IDE",
+      "hash": "e3841f1e897c74914dfa9629b22aa0829c854732",
+      "id": "file:client/src/components/IDE/LeftSidebar.tsx",
+      "lines": 133,
+      "path": "client/src/components/IDE/LeftSidebar.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 1,
+      "folder": "client/src/components/IDE",
+      "hash": "d59f70e139d543fcd4bfb534b7acb33da10cdd64",
+      "id": "file:client/src/components/IDE/StatusBar.tsx",
+      "lines": 81,
+      "path": "client/src/components/IDE/StatusBar.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 0,
+      "folder": "client/src/components/IDE",
+      "hash": "c79324fd9c9eae06157fad6b932b672ca2225c3b",
+      "id": "file:client/src/components/IDE/TabBar.tsx",
+      "lines": 25,
+      "path": "client/src/components/IDE/TabBar.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 3,
+      "folder": "client/src/components/Lobby",
+      "hash": "63d2f79dbb3c1cf79288ef5ec9ff544ae33db8dc",
+      "id": "file:client/src/components/Lobby/LobbyPage.tsx",
+      "lines": 187,
+      "path": "client/src/components/Lobby/LobbyPage.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 4,
+      "folder": "client/src/components/Output",
+      "hash": "c226de5784b195a295e97db5464324ce86ad638d",
+      "id": "file:client/src/components/Output/OutputContent.tsx",
+      "lines": 149,
+      "path": "client/src/components/Output/OutputContent.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 4,
+      "folder": "client/src/components/Output",
+      "hash": "9ec452b757fde28a309f18b84bdd01b129fe7a2b",
+      "id": "file:client/src/components/Output/OutputHeader.tsx",
+      "lines": 155,
+      "path": "client/src/components/Output/OutputHeader.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 5,
+      "folder": "client/src/components/Output",
+      "hash": "6bddc94e0543cf798f6cf9e77199374c323d0152",
+      "id": "file:client/src/components/Output/OutputPanel.tsx",
+      "lines": 121,
+      "path": "client/src/components/Output/OutputPanel.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 3,
+      "folder": "client/src/components/Output",
+      "hash": "d3b29b64cc9fbf69404f5e331425c86498d53159",
+      "id": "file:client/src/components/Output/PeerRunBanner.tsx",
+      "lines": 56,
+      "path": "client/src/components/Output/PeerRunBanner.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 2,
+      "folder": "client/src/components/Output",
+      "hash": "a6495b335ec4a68b7818219851e5d029870bd9b1",
+      "id": "file:client/src/components/Output/PeerRunsDropdown.tsx",
+      "lines": 137,
+      "path": "client/src/components/Output/PeerRunsDropdown.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 2,
+      "folder": "client/src/components/Output",
+      "hash": "e56f0d418e0f716d066dd29cadf7939073a83528",
+      "id": "file:client/src/components/Output/PeerRunToast.tsx",
+      "lines": 58,
+      "path": "client/src/components/Output/PeerRunToast.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 1,
+      "folder": "client/src/components/Output",
+      "hash": "66d8b763d6061a50d088b63a4d6ff12781234687",
+      "id": "file:client/src/components/Output/StdinRow.tsx",
+      "lines": 54,
+      "path": "client/src/components/Output/StdinRow.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 2,
+      "fanOut": 3,
+      "folder": "client/src/components/Permissions",
+      "hash": "3a9e27bc253bfcac0b7cdcfdeb793750b18a2fb0",
+      "id": "file:client/src/components/Permissions/KickConfirmModal.tsx",
+      "lines": 156,
+      "path": "client/src/components/Permissions/KickConfirmModal.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 2,
+      "folder": "client/src/components/Permissions",
+      "hash": "1692202d02775c5e28d68cfb4ad35b21b542dd99",
+      "id": "file:client/src/components/Permissions/KickedNotificationModal.tsx",
+      "lines": 86,
+      "path": "client/src/components/Permissions/KickedNotificationModal.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 5,
+      "folder": "client/src/components/Permissions",
+      "hash": "58c3e71f7a0d37a94da3a2a76e95740ce56f390e",
+      "id": "file:client/src/components/Permissions/ManagePermissionsModal.tsx",
+      "lines": 374,
+      "path": "client/src/components/Permissions/ManagePermissionsModal.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 4,
+      "fanOut": 1,
+      "folder": "client/src/components/Permissions",
+      "hash": "5041e94337d0c2a333497735b7f497f2d6a92770",
+      "id": "file:client/src/components/Permissions/PermissionBadges.tsx",
+      "lines": 57,
+      "path": "client/src/components/Permissions/PermissionBadges.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 2,
+      "folder": "client/src/components/Permissions",
+      "hash": "c42703808323c74898ba49d367ca98c0f349b1de",
+      "id": "file:client/src/components/Permissions/PermissionBanner.tsx",
+      "lines": 182,
+      "path": "client/src/components/Permissions/PermissionBanner.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 6,
+      "folder": "client/src/components/Sidebar",
+      "hash": "0ec9373a3b4ec2855efefa40a9b862f7cd3ed04d",
+      "id": "file:client/src/components/Sidebar/RoomInfo.tsx",
+      "lines": 465,
+      "path": "client/src/components/Sidebar/RoomInfo.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 2,
+      "folder": "client/src/components/Whiteboard",
+      "hash": "82e0cc017d2242317aa74df513258b62fb7cfc27",
+      "id": "file:client/src/components/Whiteboard/CollabWhiteboard.tsx",
+      "lines": 264,
+      "path": "client/src/components/Whiteboard/CollabWhiteboard.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 2,
+      "folder": "client/src/hooks",
+      "hash": "b81fd028a990200c46b176b313a4940c1a0d510e",
+      "id": "file:client/src/hooks/useAIStream.ts",
+      "lines": 260,
+      "path": "client/src/hooks/useAIStream.ts",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 1,
+      "folder": "client/src/hooks",
+      "hash": "2aa9648bfba0069d7d32367ffa37e5b10d0f3a3c",
+      "id": "file:client/src/hooks/useApplyCode.ts",
+      "lines": 101,
+      "path": "client/src/hooks/useApplyCode.ts",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 0,
+      "folder": "client/src/hooks",
+      "hash": "3f1c69f0b7ea6e22bae0b1b6cfbfddd5ab610d12",
+      "id": "file:client/src/hooks/useChatResize.ts",
+      "lines": 94,
+      "path": "client/src/hooks/useChatResize.ts",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 3,
+      "folder": "client/src/hooks",
+      "hash": "68958282f2585ab876e447d0e271882958717186",
+      "id": "file:client/src/hooks/useCodeExecution.ts",
+      "lines": 277,
+      "path": "client/src/hooks/useCodeExecution.ts",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 1,
+      "folder": "client/src/hooks",
+      "hash": "27808b68f2e7ca93e8d27c3b90db4f9eeeb85cc1",
+      "id": "file:client/src/hooks/useEofDetection.ts",
+      "lines": 44,
+      "path": "client/src/hooks/useEofDetection.ts",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 3,
+      "folder": "client/src/hooks",
+      "hash": "4ed3211421f9d34fc93a0d910f3d6c89830f4374",
+      "id": "file:client/src/hooks/useFileExplorer.ts",
+      "lines": 379,
+      "path": "client/src/hooks/useFileExplorer.ts",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 4,
+      "fanOut": 6,
+      "folder": "client/src/hooks",
+      "hash": "9b7fcd0872959013cc59ca26a93e83c0b185e6ba",
+      "id": "file:client/src/hooks/useIDEState.ts",
+      "lines": 370,
+      "path": "client/src/hooks/useIDEState.ts",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 2,
+      "folder": "client/src/hooks",
+      "hash": "2f7a8380faddef4875c3a7561b0bb5dd2ab621ab",
+      "id": "file:client/src/hooks/usePermissions.ts",
+      "lines": 511,
+      "path": "client/src/hooks/usePermissions.ts",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 0,
+      "folder": "client/src/hooks",
+      "hash": "73bbc097c94a1d09aaf5f0ad8a4ba7545b8e28f9",
+      "id": "file:client/src/hooks/useResizable.ts",
+      "lines": 61,
+      "path": "client/src/hooks/useResizable.ts",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 2,
+      "fanOut": 1,
+      "folder": "client/src/hooks",
+      "hash": "cba1852bc9674edbf91539efb1cfc649ec9d9a43",
+      "id": "file:client/src/hooks/useYjs.ts",
+      "lines": 237,
+      "path": "client/src/hooks/useYjs.ts",
+      "reachedByFramework": false
+    },
+    {
+      "category": "entry",
+      "fanIn": 0,
+      "fanOut": 1,
+      "folder": "client/src",
+      "hash": "05e4446135e24d135b8156df773fda104cbfb10f",
+      "id": "file:client/src/main.tsx",
+      "lines": 11,
+      "path": "client/src/main.tsx",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 8,
+      "fanOut": 0,
+      "folder": "client/src/types",
+      "hash": "9f9465ef8cb3f71718369cfdea5e2fa843405723",
+      "id": "file:client/src/types/execution.ts",
+      "lines": 19,
+      "path": "client/src/types/execution.ts",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 10,
+      "fanOut": 0,
+      "folder": "client/src/types",
+      "hash": "02e2485a944c73a48a34bc2a68596fd954a0f6f7",
+      "id": "file:client/src/types/permissions.ts",
+      "lines": 134,
+      "path": "client/src/types/permissions.ts",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 0,
+      "folder": "client/src/utils",
+      "hash": "60294d1d203ce0b12b2c8a9a381f85fd62742fb9",
+      "id": "file:client/src/utils/applyCodeSnippet.ts",
+      "lines": 177,
+      "path": "client/src/utils/applyCodeSnippet.ts",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 6,
+      "fanOut": 0,
+      "folder": "client/src/utils",
+      "hash": "c6a55a1d56332565404742cc872426f2d815d374",
+      "id": "file:client/src/utils/chatUtils.ts",
+      "lines": 83,
+      "path": "client/src/utils/chatUtils.ts",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 16,
+      "fanOut": 0,
+      "folder": "client/src/utils",
+      "hash": "2d3a66db8886bbd8c57f766329801284273dea1c",
+      "id": "file:client/src/utils/collaborators.ts",
+      "lines": 102,
+      "path": "client/src/utils/collaborators.ts",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 0,
+      "folder": "client/src/utils",
+      "hash": "653f475630f1e1c061e45e4009f701cb7b071af5",
+      "id": "file:client/src/utils/cursorStyles.ts",
+      "lines": 286,
+      "path": "client/src/utils/cursorStyles.ts",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 6,
+      "fanOut": 0,
+      "folder": "client/src/utils",
+      "hash": "612a2a36f802387629772fb8eb23eb6dd74586aa",
+      "id": "file:client/src/utils/languageDetection.ts",
+      "lines": 237,
+      "path": "client/src/utils/languageDetection.ts",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 2,
+      "fanOut": 0,
+      "folder": "client/src/utils",
+      "hash": "907b8128d6a46fce217d10242b6b7531e0da90ef",
+      "id": "file:client/src/utils/outputUtils.ts",
+      "lines": 12,
+      "path": "client/src/utils/outputUtils.ts",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 3,
+      "fanOut": 0,
+      "folder": "client/src/utils",
+      "hash": "1e3f3106df14120c60077c35fcb3078f19f83690",
+      "id": "file:client/src/utils/serverHealth.ts",
+      "lines": 89,
+      "path": "client/src/utils/serverHealth.ts",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 0,
+      "folder": "client/src/utils",
+      "hash": "73d98a30300c0181043864c288e13fdea0f2dbb5",
+      "id": "file:client/src/utils/yMonacoBinding.ts",
+      "lines": 355,
+      "path": "client/src/utils/yMonacoBinding.ts",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 2,
+      "fanOut": 0,
+      "folder": "client/src/utils",
+      "hash": "7a81df887ce2464537c72e6027be99b37f516162",
+      "id": "file:client/src/utils/zipUtils.ts",
+      "lines": 264,
+      "path": "client/src/utils/zipUtils.ts",
+      "reachedByFramework": false
+    },
+    {
+      "category": "config",
+      "fanIn": 0,
+      "fanOut": 0,
+      "folder": "client",
+      "hash": "fb0b07619dd629757dc49326e373b41c081cbb2a",
+      "id": "file:client/vite.config.ts",
+      "lines": 23,
+      "path": "client/vite.config.ts",
+      "reachedByFramework": false
+    },
+    {
+      "category": "entry",
+      "fanIn": 0,
+      "fanOut": 3,
+      "folder": "server/src",
+      "hash": "9c135df3c4ba50fb6742c19351e9b7cc0349aa47",
+      "id": "file:server/src/index.ts",
+      "lines": 51,
+      "path": "server/src/index.ts",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 0,
+      "folder": "server/src/routes",
+      "hash": "93054d05112a321a9a4d5c9bbd034c31b7c38749",
+      "id": "file:server/src/routes/ai.ts",
+      "lines": 201,
+      "path": "server/src/routes/ai.ts",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 0,
+      "folder": "server/src/routes",
+      "hash": "963ac83659229fa35cbadd279fd65338ef73619d",
+      "id": "file:server/src/routes/execute.ts",
+      "lines": 161,
+      "path": "server/src/routes/execute.ts",
+      "reachedByFramework": false
+    },
+    {
+      "category": null,
+      "fanIn": 1,
+      "fanOut": 0,
+      "folder": "server/src/websocket",
+      "hash": "e2502629b2912283c4b333a2c116bcb51376f1aa",
+      "id": "file:server/src/websocket/yjsServer.ts",
+      "lines": 277,
+      "path": "server/src/websocket/yjsServer.ts",
+      "reachedByFramework": false
+    }
+  ],
+  "framework": "none",
+  "root": "D://Coding//Projects//major",
+  "schemaVersion": 1,
+  "skipped": [
+    {
+      "path": ".agents/skills/fallow-review/agents/openai.yaml",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": ".agents/skills/fallow-review/hooks/fallow-review-on-feedback.sh",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": ".agents/skills/fallow-review/hooks/fallow-review-session-init.sh",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": ".agents/skills/fallow-review/hooks/settings.snippet.json",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": ".agents/skills/fallow-review/references/tradeoff-elicitation.md",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": ".agents/skills/fallow-review/SKILL.md",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": ".agents/skills/fallow/agents/openai.yaml",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": ".agents/skills/fallow/references/cli-reference.md",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": ".agents/skills/fallow/references/gotchas.md",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": ".agents/skills/fallow/references/issue-types.md",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": ".agents/skills/fallow/references/mcp.md",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": ".agents/skills/fallow/references/node-bindings.md",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": ".agents/skills/fallow/references/patterns.md",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": ".agents/skills/fallow/references/similar-code.md",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": ".agents/skills/fallow/SKILL.md",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": ".fallow/.gitignore",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": ".fallow/cache.bin",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": ".fallow/cache/audit-base-v13/.gitignore",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": ".fallow/cache/audit-base-v13/11af50debc2f6f4b.bin",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": ".fallow/cache/audit-base-v13/8d0812b01ff9663c.bin",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": ".fallow/churn.bin",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": ".fallow/graph-cache.bin",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": ".git",
+      "reason": "ignored-directory"
+    },
+    {
+      "path": ".gitignore",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": "client/dist",
+      "reason": "ignored-directory"
+    },
+    {
+      "path": "client/index.html",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": "client/node_modules",
+      "reason": "ignored-directory"
+    },
+    {
+      "path": "client/package-lock.json",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": "client/package.json",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": "client/public/favicon.ico",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": "client/public/favicon.png",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": "client/public/favicon.svg",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": "client/public/icons.svg",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": "client/public/robots.txt",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": "client/public/sitemap.xml",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": "client/README.md",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": "client/src/assets/hero.png",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": "client/src/assets/react.svg",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": "client/src/assets/vite.svg",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": "client/src/components/common/Button.css",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": "client/src/index.css",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": "client/tsconfig.app.json",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": "client/tsconfig.json",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": "client/tsconfig.node.json",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": "client/vercel.json",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": "README.md",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": "server/.env",
+      "reason": "gitignored"
+    },
+    {
+      "path": "server/.env.example",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": "server/dist",
+      "reason": "ignored-directory"
+    },
+    {
+      "path": "server/node_modules",
+      "reason": "ignored-directory"
+    },
+    {
+      "path": "server/package-lock.json",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": "server/package.json",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": "server/tsconfig.json",
+      "reason": "not-source-extension"
+    },
+    {
+      "path": "skills-lock.json",
+      "reason": "not-source-extension"
+    }
+  ],
+  "stats": {
+    "found": 121,
+    "parsed": 67,
+    "skipped": 54
+  }
+}
