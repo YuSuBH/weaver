@@ -1,9 +1,9 @@
-import { useEffect, useState, useMemo, useCallback } from 'react';
+import { useEffect, useState, useMemo, useRef, useCallback } from 'react';
 import {
   ReactFlow,
   Background,
   type Node,
-  type Edge,
+  type Edge as RfEdge,
   type NodeTypes,
   type NodeProps,
   Handle,
@@ -11,95 +11,326 @@ import {
   useReactFlow,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import type { FoldedGraph, FoldedEdge } from '@depgraph/core';
+import type { FoldedGraph, FileNode, Edge as RawEdge } from '@depgraph/core';
 import type { LayoutEngine, LayoutResult } from './layout-engine';
+import { deriveGraphEdges, type DerivedGraphEdge, MAX_VISIBLE_ROWS } from './edges';
+import { computeActiveElements } from './selection';
+import { computeRefitViewport } from './viewport';
+import { categoryColour } from './palette';
+import type { CategoryInfo } from './store';
 
 // ---------------------------------------------------------------------------
-// Custom node component
+// Helpers
 // ---------------------------------------------------------------------------
 
-type FoldedNodeData = {
+function getCategoryColor(category: string | null, categories: CategoryInfo[]): string {
+  const cat = category ?? 'Unclassified';
+  const idx = categories.findIndex((c) => c.category === cat);
+  return categoryColour(idx >= 0 ? idx : 0);
+}
+
+function getFileName(filePath: string, folder: string): string {
+  if (folder !== '.' && filePath.startsWith(folder + '/')) {
+    return filePath.slice(folder.length + 1);
+  }
+  const lastSlash = filePath.lastIndexOf('/');
+  return lastSlash >= 0 ? filePath.slice(lastSlash + 1) : filePath;
+}
+
+function edgeWidth(weight: number): number {
+  return Math.max(1, 1 + Math.log1p(weight - 1) * 0.8);
+}
+
+// ---------------------------------------------------------------------------
+// Folded Node Component
+// ---------------------------------------------------------------------------
+
+interface FoldedNodeData extends Record<string, unknown> {
+  id: string;
   label: string;
   fileCount: number;
   fanIn: number;
-};
+  fanOut: number;
+  opacity: number;
+  isSelected: boolean;
+  onExpand: (id: string) => void;
+  onSelect: (id: string) => void;
+}
 
 function FoldedNodeComponent({ data }: NodeProps<Node<FoldedNodeData>>) {
+  const handleClick = useCallback(
+    (e: React.MouseEvent) => {
+      e.stopPropagation();
+      data.onExpand(data.id);
+      data.onSelect(data.id);
+    },
+    [data],
+  );
+
   return (
     <div
+      onClick={handleClick}
+      className={`folded-node ${data.isSelected ? 'folded-node--selected' : ''}`}
       style={{
         width: '100%',
         height: '100%',
-        background: 'var(--vscode-editor-background, #1e1e1e)',
-        border: '1px solid var(--vscode-panel-border, #3c3c3c)',
-        borderRadius: 6,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '4px 8px',
-        boxSizing: 'border-box',
-        cursor: 'default',
-        color: 'var(--vscode-foreground, #cccccc)',
-        fontSize: 12,
-        fontFamily:
-          "var(--vscode-editor-font-family, 'Segoe UI', system-ui, sans-serif)",
+        opacity: data.opacity,
+        transition: 'opacity 0.15s ease, border-color 0.15s ease',
       }}
     >
       <Handle
         type="target"
         position={Position.Left}
-        style={{ visibility: 'hidden', width: 0, height: 0 }}
+        id="folded-target"
+        isConnectable={false}
+        className="graph-handle"
       />
-      <span
-        style={{
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-          whiteSpace: 'nowrap',
-          userSelect: 'none',
-        }}
-      >
-        {data.label}
-      </span>
+      <div className="folded-node__content">
+        <span className="folded-node__label">{data.label}</span>
+        <span className="folded-node__count">{data.fileCount}</span>
+        <span className="folded-node__metrics">
+          ↓{data.fanIn} ↑{data.fanOut}
+        </span>
+      </div>
       <Handle
         type="source"
         position={Position.Right}
-        style={{ visibility: 'hidden', width: 0, height: 0 }}
+        id="folded-source"
+        isConnectable={false}
+        className="graph-handle"
       />
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Panel Node Component (Open Folder Panel)
+// ---------------------------------------------------------------------------
+
+export interface PanelRowInfo {
+  id: string;
+  name: string;
+  category: string | null;
+  swatchColor: string;
+  opacity: number;
+  isSelected: boolean;
+}
+
+interface PanelNodeData extends Record<string, unknown> {
+  id: string;
+  label: string;
+  fileCount: number;
+  fanIn: number;
+  fanOut: number;
+  panelOpacity: number;
+  isSelected: boolean;
+  visibleRows: PanelRowInfo[];
+  overflowCount: number;
+  overflowOpacity: number;
+  isOverflowSelected: boolean;
+  onCollapse: (id: string) => void;
+  onSelect: (id: string) => void;
+}
+
+function PanelNodeComponent({ data }: NodeProps<Node<PanelNodeData>>) {
+  const handleHeaderClick = useCallback(
+    (e: React.MouseEvent) => {
+      e.stopPropagation();
+      data.onCollapse(data.id);
+    },
+    [data],
+  );
+
+  return (
+    <div
+      className={`panel-node ${data.isSelected ? 'panel-node--selected' : ''}`}
+      style={{
+        width: '100%',
+        height: '100%',
+        opacity: data.panelOpacity,
+        transition: 'opacity 0.15s ease, border-color 0.15s ease',
+      }}
+    >
+      <div
+        className="panel-node__header"
+        onClick={handleHeaderClick}
+        title="Click header to collapse"
+      >
+        <span className="panel-node__collapse-icon">▾</span>
+        <span className="panel-node__label">{data.label}</span>
+        <span className="panel-node__count">{data.fileCount}</span>
+        <span className="panel-node__metrics">
+          ↓{data.fanIn} ↑{data.fanOut}
+        </span>
+      </div>
+
+      <div className="panel-node__rows">
+        {data.visibleRows.map((row) => (
+          <div
+            key={row.id}
+            className={`panel-node__row ${row.isSelected ? 'panel-node__row--selected' : ''}`}
+            style={{
+              opacity: row.opacity,
+              transition: 'opacity 0.15s ease',
+            }}
+            onClick={(e) => {
+              e.stopPropagation();
+              data.onSelect(row.id);
+            }}
+          >
+            <Handle
+              type="target"
+              position={Position.Left}
+              id={`target-${row.id}`}
+              isConnectable={false}
+              className="graph-handle"
+            />
+            <span
+              className="panel-node__swatch"
+              style={{ backgroundColor: row.swatchColor }}
+            />
+            <span className="panel-node__filename" title={row.name}>
+              {row.name}
+            </span>
+            <Handle
+              type="source"
+              position={Position.Right}
+              id={`source-${row.id}`}
+              isConnectable={false}
+              className="graph-handle"
+            />
+          </div>
+        ))}
+
+        {data.overflowCount > 0 && (
+          <div
+            className={`panel-node__row panel-node__row--more ${
+              data.isOverflowSelected ? 'panel-node__row--selected' : ''
+            }`}
+            style={{
+              opacity: data.overflowOpacity,
+              transition: 'opacity 0.15s ease',
+            }}
+            onClick={(e) => {
+              e.stopPropagation();
+              data.onSelect(`${data.id}:more`);
+            }}
+          >
+            <Handle
+              type="target"
+              position={Position.Left}
+              id="target-more"
+              isConnectable={false}
+              className="graph-handle"
+            />
+            <span className="panel-node__more-text">
+              +{data.overflowCount} more
+            </span>
+            <Handle
+              type="source"
+              position={Position.Right}
+              id="source-more"
+              isConnectable={false}
+              className="graph-handle"
+            />
+          </div>
+        )}
+      </div>
     </div>
   );
 }
 
 const nodeTypes: NodeTypes = {
   folded: FoldedNodeComponent,
+  panel: PanelNodeComponent,
 };
 
 // ---------------------------------------------------------------------------
-// Edge thickness scaling
+// Viewport Refit Controller Component
 // ---------------------------------------------------------------------------
 
-function edgeWidth(weight: number): number {
-  // Gentle scaling: 1px base + log1p for larger weights
-  return Math.max(1, 1 + Math.log1p(weight - 1) * 0.8);
+function ViewportController({
+  layoutResult,
+  expanded,
+}: {
+  layoutResult: LayoutResult | null;
+  expanded: Set<string>;
+}) {
+  const { getZoom, setViewport, fitView } = useReactFlow();
+  const prevExpandedCountRef = useRef<number>(0);
+  const isInitialRef = useRef<boolean>(true);
+
+  useEffect(() => {
+    if (!layoutResult || layoutResult.nodes.length === 0) return;
+
+    if (isInitialRef.current) {
+      isInitialRef.current = false;
+      prevExpandedCountRef.current = expanded.size;
+      const timer = setTimeout(() => {
+        fitView({ padding: 0.15, duration: 250 });
+      }, 50);
+      return () => clearTimeout(timer);
+    }
+
+    const prevCount = prevExpandedCountRef.current;
+    prevExpandedCountRef.current = expanded.size;
+
+    // Refit on open: when a panel is opened (expanded size increased)
+    if (expanded.size > prevCount) {
+      const currentZoom = getZoom();
+      const container = document.querySelector('.shell__map');
+      const width = container?.clientWidth || 800;
+      const height = container?.clientHeight || 600;
+
+      const nextViewport = computeRefitViewport(
+        currentZoom,
+        { width, height },
+        layoutResult.nodes,
+        0.15,
+      );
+
+      const timer = setTimeout(() => {
+        setViewport(nextViewport, { duration: 250 });
+      }, 50);
+      return () => clearTimeout(timer);
+    }
+  }, [layoutResult, expanded, getZoom, setViewport, fitView]);
+
+  return null;
 }
 
 // ---------------------------------------------------------------------------
-// Canvas component – holds no store logic
+// Main Canvas Component – holds no store logic
 // ---------------------------------------------------------------------------
 
 export interface CanvasProps {
   graph: FoldedGraph;
   expanded: Set<string>;
+  files: FileNode[];
+  rawEdges: RawEdge[];
+  selection: string | null;
+  categories: CategoryInfo[];
   layoutEngine: LayoutEngine;
+  onSelect: (id: string | null) => void;
+  onToggleExpand: (id: string) => void;
 }
 
-export function Canvas({ graph, expanded, layoutEngine }: CanvasProps) {
+export function Canvas({
+  graph,
+  expanded,
+  files,
+  rawEdges,
+  selection,
+  categories,
+  layoutEngine,
+  onSelect,
+  onToggleExpand,
+}: CanvasProps) {
   const [layoutResult, setLayoutResult] = useState<LayoutResult | null>(null);
-  const [fitDone, setFitDone] = useState(false);
 
-  // Compute layout when graph or expanded changes.
+  // Layout re-computes whenever graph or expanded changes
   useEffect(() => {
     let cancelled = false;
-    setFitDone(false);
 
     layoutEngine.layout(graph, expanded).then((result) => {
       if (!cancelled) {
@@ -112,60 +343,162 @@ export function Canvas({ graph, expanded, layoutEngine }: CanvasProps) {
     };
   }, [graph, expanded, layoutEngine]);
 
-  // Build React Flow nodes from layout result.
-  const rfNodes: Node<FoldedNodeData>[] = useMemo(() => {
+  // Derive graph edges connecting folded nodes and open panel rows
+  const derivedEdges = useMemo(() => {
+    return deriveGraphEdges(files, rawEdges, graph, expanded);
+  }, [files, rawEdges, graph, expanded]);
+
+  // 1-hop selection neighbourhood
+  const activeElements = useMemo(() => {
+    return computeActiveElements(selection, derivedEdges);
+  }, [selection, derivedEdges]);
+
+  // Files map for fast lookup
+  const filesById = useMemo(() => {
+    return new Map(files.map((f) => [f.id, f]));
+  }, [files]);
+
+  // Build React Flow nodes
+  const rfNodes = useMemo<Node[]>(() => {
     if (!layoutResult) return [];
 
     const nodeMap = new Map(graph.nodes.map((n) => [n.id, n]));
+
     return layoutResult.nodes.map((ln) => {
       const foldedNode = nodeMap.get(ln.id);
+      const isExpanded = expanded.has(ln.id);
+      const label = foldedNode?.label ?? ln.id;
+      const fileCount = foldedNode?.fileCount ?? 0;
+      const fanIn = foldedNode?.fanIn ?? 0;
+      const fanOut = foldedNode?.fanOut ?? 0;
+
+      // Determine active opacity
+      const isNodeActive = !activeElements || activeElements.nodeIds.has(ln.id);
+      const nodeOpacity = isNodeActive ? 1 : 0.2;
+      const isNodeSelected = selection === ln.id;
+
+      if (!isExpanded) {
+        return {
+          id: ln.id,
+          type: 'folded',
+          position: { x: ln.x, y: ln.y },
+          data: {
+            id: ln.id,
+            label,
+            fileCount,
+            fanIn,
+            fanOut,
+            opacity: nodeOpacity,
+            isSelected: isNodeSelected,
+            onExpand: onToggleExpand,
+            onSelect,
+          } satisfies FoldedNodeData,
+          style: { width: ln.width, height: ln.height },
+          draggable: false,
+          selectable: false,
+          connectable: false,
+          deletable: false,
+        };
+      }
+
+      // Expanded Panel Node
+      const nodeFileIds = foldedNode?.fileIds ?? [];
+      const hasOverflow = nodeFileIds.length > MAX_VISIBLE_ROWS;
+      const visibleIds = hasOverflow
+        ? nodeFileIds.slice(0, MAX_VISIBLE_ROWS - 1)
+        : nodeFileIds;
+      const overflowCount = hasOverflow
+        ? nodeFileIds.length - (MAX_VISIBLE_ROWS - 1)
+        : 0;
+
+      const visibleRows: PanelRowInfo[] = visibleIds.map((fid) => {
+        const fileObj = filesById.get(fid);
+        const name = fileObj ? getFileName(fileObj.path, ln.id) : fid;
+        const category = fileObj?.category ?? null;
+        const swatchColor = getCategoryColor(category, categories);
+        const isRowActive = !activeElements || activeElements.rowIds.has(fid);
+        const rowOpacity = isRowActive ? 1 : 0.2;
+        const isRowSelected = selection === fid;
+
+        return {
+          id: fid,
+          name,
+          category,
+          swatchColor,
+          opacity: rowOpacity,
+          isSelected: isRowSelected,
+        };
+      });
+
+      const overflowId = `${ln.id}:more`;
+      const isOverflowActive = !activeElements || activeElements.rowIds.has(overflowId);
+      const overflowOpacity = isOverflowActive ? 1 : 0.2;
+      const isOverflowSelected = selection === overflowId;
+
       return {
         id: ln.id,
-        type: 'folded',
+        type: 'panel',
         position: { x: ln.x, y: ln.y },
         data: {
-          label: foldedNode?.label ?? ln.id,
-          fileCount: foldedNode?.fileCount ?? 0,
-          fanIn: foldedNode?.fanIn ?? 0,
-        },
-        style: {
-          width: ln.width,
-          height: ln.height,
-        },
+          id: ln.id,
+          label,
+          fileCount,
+          fanIn,
+          fanOut,
+          panelOpacity: nodeOpacity,
+          isSelected: isNodeSelected,
+          visibleRows,
+          overflowCount,
+          overflowOpacity,
+          isOverflowSelected,
+          onCollapse: onToggleExpand,
+          onSelect,
+        } satisfies PanelNodeData,
+        style: { width: ln.width, height: ln.height },
         draggable: false,
-        selectable: true,
+        selectable: false,
         connectable: false,
         deletable: false,
       };
     });
-  }, [layoutResult, graph.nodes]);
+  }, [
+    layoutResult,
+    graph.nodes,
+    expanded,
+    activeElements,
+    selection,
+    filesById,
+    categories,
+    onToggleExpand,
+    onSelect,
+  ]);
 
-  // Build React Flow edges.
-  const rfEdges: Edge[] = useMemo(() => {
-    if (!layoutResult) return [];
+  // Build React Flow edges
+  const rfEdges = useMemo<RfEdge[]>(() => {
+    return derivedEdges.map((de) => {
+      const isEdgeActive = !activeElements || activeElements.edgeIds.has(de.id);
+      const opacity = isEdgeActive ? 1 : 0.2;
 
-    // Build a weight lookup from the graph edges.
-    const weightMap = new Map<string, number>();
-    for (const e of graph.edges) {
-      weightMap.set(`${e.from}\0${e.to}`, e.weight);
-    }
-
-    return layoutResult.edges.map((le) => {
-      const w = weightMap.get(`${le.source}\0${le.target}`) ?? 1;
       return {
-        id: le.id,
-        source: le.source,
-        target: le.target,
+        id: de.id,
+        source: de.source,
+        sourceHandle: de.sourceHandle,
+        target: de.target,
+        targetHandle: de.targetHandle,
         style: {
-          stroke: 'var(--vscode-panel-border, #555)',
-          strokeWidth: edgeWidth(w),
+          stroke: isEdgeActive
+            ? 'var(--vscode-focusBorder, #61afef)'
+            : 'var(--vscode-panel-border, #555)',
+          strokeWidth: edgeWidth(de.weight),
+          opacity,
+          transition: 'opacity 0.15s ease, stroke 0.15s ease',
         },
         type: 'default',
         deletable: false,
         selectable: false,
       };
     });
-  }, [layoutResult, graph.edges]);
+  }, [derivedEdges, activeElements]);
 
   return (
     <div style={{ width: '100%', height: '100%' }}>
@@ -173,14 +506,10 @@ export function Canvas({ graph, expanded, layoutEngine }: CanvasProps) {
         nodes={rfNodes}
         edges={rfEdges}
         nodeTypes={nodeTypes}
-        fitView={!fitDone}
-        fitViewOptions={{ padding: 0.15, minZoom: 0.1, maxZoom: 2 }}
-        onInit={() => {
-          setFitDone(true);
-        }}
+        onPaneClick={() => onSelect(null)}
         nodesDraggable={false}
         nodesConnectable={false}
-        elementsSelectable={true}
+        elementsSelectable={false}
         deleteKeyCode={null}
         multiSelectionKeyCode={null}
         panOnDrag={true}
@@ -194,32 +523,11 @@ export function Canvas({ graph, expanded, layoutEngine }: CanvasProps) {
           gap={20}
           size={1}
         />
-        <FitViewOnLayout layoutResult={layoutResult} />
+        <ViewportController
+          layoutResult={layoutResult}
+          expanded={expanded}
+        />
       </ReactFlow>
     </div>
   );
-}
-
-/**
- * Internal component to trigger fitView after layout changes.
- * Must be a child of ReactFlow to access the useReactFlow hook.
- */
-function FitViewOnLayout({
-  layoutResult,
-}: {
-  layoutResult: LayoutResult | null;
-}) {
-  const { fitView } = useReactFlow();
-
-  useEffect(() => {
-    if (layoutResult && layoutResult.nodes.length > 0) {
-      // Small delay to let React Flow update its internal state.
-      const timer = setTimeout(() => {
-        fitView({ padding: 0.15, duration: 300 });
-      }, 50);
-      return () => clearTimeout(timer);
-    }
-  }, [layoutResult, fitView]);
-
-  return null;
 }

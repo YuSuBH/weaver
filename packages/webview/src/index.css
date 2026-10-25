@@ -24,6 +24,9 @@
   --vscode-badge-background: #4d4d4d;
   --vscode-badge-foreground: #cccccc;
   --vscode-list-hoverBackground: #2a2d2e;
+  --vscode-list-activeSelectionBackground: #04395e;
+  --vscode-list-activeSelectionForeground: #ffffff;
+  --vscode-focusBorder: #007fd4;
   --vscode-editor-font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
@@ -173,6 +176,203 @@ body,
   font-size: 12px;
 }
 
+/* --- Folded Node --- */
+
+.folded-node {
+  background: var(--vscode-editor-background);
+  border: 1px solid var(--vscode-panel-border);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 8px;
+  box-sizing: border-box;
+  cursor: pointer;
+  color: var(--vscode-foreground);
+  font-size: 12px;
+  position: relative;
+  user-select: none;
+}
+
+.folded-node:hover {
+  border-color: var(--vscode-focusBorder);
+}
+
+.folded-node--selected {
+  border-color: var(--vscode-focusBorder) !important;
+  box-shadow: 0 0 0 1px var(--vscode-focusBorder);
+}
+
+.folded-node__content {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  max-width: 100%;
+}
+
+.folded-node__label {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folded-node__count {
+  font-size: 10px;
+  background: var(--vscode-badge-background);
+  color: var(--vscode-badge-foreground);
+  padding: 1px 5px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.folded-node__metrics {
+  font-size: 10px;
+  opacity: 0.6;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* --- Panel Node (Expanded Folder) --- */
+
+.panel-node {
+  background: var(--vscode-editor-background);
+  border: 1px solid var(--vscode-panel-border);
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+  position: relative;
+  user-select: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.panel-node--selected {
+  border-color: var(--vscode-focusBorder) !important;
+  box-shadow: 0 0 0 1px var(--vscode-focusBorder), 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.panel-node__header {
+  height: 44px;
+  padding: 0 10px;
+  background: var(--vscode-sideBar-background);
+  border-bottom: 1px solid var(--vscode-panel-border);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  box-sizing: border-box;
+  transition: background 0.12s ease;
+}
+
+.panel-node__header:hover {
+  background: var(--vscode-list-hoverBackground);
+}
+
+.panel-node__collapse-icon {
+  font-size: 10px;
+  opacity: 0.7;
+  flex-shrink: 0;
+}
+
+.panel-node__label {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.panel-node__count {
+  font-size: 10px;
+  background: var(--vscode-badge-background);
+  color: var(--vscode-badge-foreground);
+  padding: 1px 5px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.panel-node__metrics {
+  font-size: 10px;
+  opacity: 0.6;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.panel-node__rows {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 0;
+  overflow: hidden;
+}
+
+.panel-node__row {
+  height: 24px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  cursor: pointer;
+  position: relative;
+  transition: background 0.1s ease;
+  box-sizing: border-box;
+}
+
+.panel-node__row:hover {
+  background: var(--vscode-list-hoverBackground);
+}
+
+.panel-node__row--selected {
+  background: var(--vscode-list-activeSelectionBackground) !important;
+  color: var(--vscode-list-activeSelectionForeground) !important;
+}
+
+.panel-node__swatch {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.panel-node__filename {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.panel-node__row--more {
+  color: var(--vscode-foreground);
+  opacity: 0.7;
+  font-style: italic;
+}
+
+.panel-node__more-text {
+  font-size: 11px;
+}
+
+/* --- Graph Handles --- */
+
+.graph-handle {
+  width: 5px !important;
+  height: 5px !important;
+  background: var(--vscode-panel-border) !important;
+  border: 1px solid var(--vscode-editor-background) !important;
+  border-radius: 50% !important;
+  opacity: 0.6;
+  transition: transform 0.1s ease, opacity 0.1s ease;
+}
+
+.graph-handle:hover {
+  opacity: 1;
+  transform: scale(1.5);
+  background: var(--vscode-focusBorder) !important;
+}
+
 /* --- React Flow Overrides --- */
 
 .react-flow__background {
@@ -180,15 +380,15 @@ body,
 }
 
 .react-flow__edge-path {
-  stroke: var(--vscode-panel-border) !important;
+  transition: opacity 0.15s ease, stroke 0.15s ease;
 }
 
 .react-flow__minimap {
   display: none;
 }
 
-/* Ensure nodes have no default React Flow styling clashes */
-.react-flow__node-folded {
+.react-flow__node-folded,
+.react-flow__node-panel {
   padding: 0 !important;
   border: none !important;
   border-radius: 0 !important;

@@ -14,6 +14,11 @@ import { ElkLayoutEngine } from './elk-layout';
 export function Shell() {
   const foldedGraph = useGraphStore((s) => s.foldedGraph);
   const expanded = useGraphStore((s) => s.expanded);
+  const result = useGraphStore((s) => s.result);
+  const selection = useGraphStore((s) => s.selection);
+  const categories = useGraphStore((s) => s.categories);
+  const setSelection = useGraphStore((s) => s.setSelection);
+  const toggleExpanded = useGraphStore((s) => s.toggleExpanded);
 
   // Stable layout engine instance (never recreated).
   const layoutEngine = useMemo(() => new ElkLayoutEngine(), []);
@@ -22,12 +27,18 @@ export function Shell() {
     <div className="shell">
       <LeftRail />
       <main className="shell__map">
-        {foldedGraph ? (
+        {foldedGraph && result ? (
           <ReactFlowProvider>
             <Canvas
               graph={foldedGraph}
               expanded={expanded}
+              files={result.files}
+              rawEdges={result.edges}
+              selection={selection}
+              categories={categories}
               layoutEngine={layoutEngine}
+              onSelect={setSelection}
+              onToggleExpand={toggleExpanded}
             />
           </ReactFlowProvider>
         ) : (

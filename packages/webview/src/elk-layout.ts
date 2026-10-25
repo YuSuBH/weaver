@@ -8,10 +8,37 @@ import type { LayoutEngine, LayoutResult, LayoutNode, LayoutEdge } from './layou
  * Minimum node width / height constraints to keep labels readable.
  * Labels must be ≥12px at initial fitView, so we ensure generous sizing.
  */
-const MIN_NODE_WIDTH = 100;
-const MIN_NODE_HEIGHT = 40;
-const NODE_SPACING = 60;
-const LAYER_SPACING = 80;
+export const MIN_NODE_WIDTH = 100;
+export const MIN_NODE_HEIGHT = 40;
+export const NODE_SPACING = 60;
+export const LAYER_SPACING = 80;
+
+export const MAX_VISIBLE_ROWS = 14;
+export const PANEL_HEADER_HEIGHT = 44;
+export const PANEL_ROW_HEIGHT = 24;
+export const PANEL_PADDING = 8;
+export const PANEL_MIN_WIDTH = 220;
+
+/**
+ * Calculates the size of a node, taking into account whether it is folded or an open panel.
+ */
+export function calculateNodeSize(
+  label: string,
+  fanIn: number,
+  fileCount: number,
+  isExpanded: boolean,
+): { width: number; height: number } {
+  if (isExpanded) {
+    const visibleRows = Math.min(fileCount, MAX_VISIBLE_ROWS);
+    const height = PANEL_HEADER_HEIGHT + visibleRows * PANEL_ROW_HEIGHT + PANEL_PADDING;
+    const width = Math.max(PANEL_MIN_WIDTH, measureLabelWidth(label) + 60);
+    return { width, height };
+  }
+
+  const width = Math.max(MIN_NODE_WIDTH, measureLabelWidth(label));
+  const height = Math.max(MIN_NODE_HEIGHT, nodeHeight(fanIn));
+  return { width, height };
+}
 
 /**
  * ELK-based layout engine. Uses the layered algorithm with fixed options
@@ -26,7 +53,7 @@ export class ElkLayoutEngine implements LayoutEngine {
 
   async layout(
     graph: FoldedGraph,
-    _expanded: Set<string>,
+    expanded: Set<string>,
   ): Promise<LayoutResult> {
     if (graph.nodes.length === 0) {
       return { nodes: [], edges: [] };
@@ -45,12 +72,17 @@ export class ElkLayoutEngine implements LayoutEngine {
     });
 
     const elkNodes: ElkNode[] = sortedNodes.map((node) => {
-      const w = Math.max(MIN_NODE_WIDTH, measureLabelWidth(node.label));
-      const h = Math.max(MIN_NODE_HEIGHT, nodeHeight(node.fanIn));
+      const isExpanded = expanded.has(node.id);
+      const { width, height } = calculateNodeSize(
+        node.label,
+        node.fanIn,
+        node.fileCount,
+        isExpanded,
+      );
       return {
         id: node.id,
-        width: w,
-        height: h,
+        width,
+        height,
       };
     });
 
