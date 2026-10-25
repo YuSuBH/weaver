@@ -1,8 +1,13 @@
-import ELK from 'elkjs/lib/elk.bundled.js';
-import type { ElkNode, ElkExtendedEdge } from 'elkjs/lib/elk.bundled.js';
-import { nodeHeight, measureLabelWidth } from '@depgraph/core';
-import type { FoldedGraph } from '@depgraph/core';
-import type { LayoutEngine, LayoutResult, LayoutNode, LayoutEdge } from './layout-engine';
+import ELK from "elkjs/lib/elk.bundled.js";
+import type { ElkNode, ElkExtendedEdge } from "elkjs/lib/elk.bundled.js";
+import { nodeHeight, measureLabelWidth } from "@depgraph/core";
+import type { FoldedGraph } from "@depgraph/core";
+import type {
+  LayoutEngine,
+  LayoutResult,
+  LayoutNode,
+  LayoutEdge,
+} from "./layout-engine";
 
 /**
  * Minimum node width / height constraints to keep labels readable.
@@ -30,8 +35,9 @@ export function calculateNodeSize(
 ): { width: number; height: number } {
   if (isExpanded) {
     const visibleRows = Math.min(fileCount, MAX_VISIBLE_ROWS);
-    const height = PANEL_HEADER_HEIGHT + visibleRows * PANEL_ROW_HEIGHT + PANEL_PADDING;
-    const width = Math.max(PANEL_MIN_WIDTH, measureLabelWidth(label) + 60);
+    const height =
+      PANEL_HEADER_HEIGHT + visibleRows * PANEL_ROW_HEIGHT + PANEL_PADDING;
+    const width = Math.max(PANEL_MIN_WIDTH, measureLabelWidth(label) + 80);
     return { width, height };
   }
 
@@ -93,16 +99,16 @@ export class ElkLayoutEngine implements LayoutEngine {
     }));
 
     const elkGraph: ElkNode = {
-      id: 'root',
+      id: "root",
       layoutOptions: {
-        'elk.algorithm': 'layered',
-        'elk.direction': 'RIGHT',
-        'elk.spacing.nodeNode': String(NODE_SPACING),
-        'elk.layered.spacing.nodeNodeBetweenLayers': String(LAYER_SPACING),
-        'elk.layered.nodePlacement.strategy': 'NETWORK_SIMPLEX',
-        'elk.layered.crossingMinimization.strategy': 'LAYER_SWEEP',
+        "elk.algorithm": "layered",
+        "elk.direction": "RIGHT",
+        "elk.spacing.nodeNode": String(NODE_SPACING),
+        "elk.layered.spacing.nodeNodeBetweenLayers": String(LAYER_SPACING),
+        "elk.layered.nodePlacement.strategy": "NETWORK_SIMPLEX",
+        "elk.layered.crossingMinimization.strategy": "LAYER_SWEEP",
         // Fixed order from sorted IDs for determinism.
-        'elk.layered.crossingMinimization.semiInteractive': 'true',
+        "elk.layered.crossingMinimization.semiInteractive": "true",
       },
       children: elkNodes,
       edges: elkEdges,

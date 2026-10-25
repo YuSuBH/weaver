@@ -116,6 +116,8 @@ export interface PanelRowInfo {
   name: string;
   category: string | null;
   swatchColor: string;
+  fanIn: number;
+  fanOut: number;
   opacity: number;
   isSelected: boolean;
 }
@@ -195,6 +197,12 @@ function PanelNodeComponent({ data }: NodeProps<Node<PanelNodeData>>) {
             />
             <span className="panel-node__filename" title={row.name}>
               {row.name}
+            </span>
+            <span
+              className="panel-node__file-metrics"
+              title={`fan-in: ${row.fanIn}, fan-out: ${row.fanOut}`}
+            >
+              ↓{row.fanIn} ↑{row.fanOut}
             </span>
             <Handle
               type="source"
@@ -426,6 +434,8 @@ export function Canvas({
         const name = fileObj ? getFileName(fileObj.path, ln.id) : fid;
         const category = fileObj?.category ?? null;
         const swatchColor = getCategoryColor(category, categories);
+        const fanIn = fileObj?.fanIn ?? 0;
+        const fanOut = fileObj?.fanOut ?? 0;
         const isRowActive = !activeElements || activeElements.rowIds.has(fid);
         const rowOpacity = isRowActive ? 1 : 0.2;
         const isRowSelected = selection === fid;
@@ -435,6 +445,8 @@ export function Canvas({
           name,
           category,
           swatchColor,
+          fanIn,
+          fanOut,
           opacity: rowOpacity,
           isSelected: isRowSelected,
         };

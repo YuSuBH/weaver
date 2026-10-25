@@ -358,6 +358,15 @@ body,
   flex: 1;
 }
 
+.panel-node__file-metrics {
+  font-size: 10px;
+  opacity: 0.6;
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-left: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
 .panel-node__row--more {
   color: var(--vscode-foreground);
   opacity: 0.7;
