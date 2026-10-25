@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { foldDirectories, type AnalysisResult, type FoldedGraph } from '@depgraph/core';
 import { ElkLayoutEngine, calculateNodeSize, PANEL_HEADER_HEIGHT, PANEL_ROW_HEIGHT, PANEL_PADDING } from '../src/elk-layout';
-import { deriveGraphEdges, deriveFileFanMetrics } from '../src/edges';
+import { deriveGraphEdges, deriveFileFanMetrics, computePanelWindow, MAX_VISIBLE_ROWS } from '../src/edges';
 import { computeActiveElements } from '../src/selection';
 import {
   computeFitZoom,
@@ -391,6 +391,208 @@ describe('Phase 4B – Expandable Folder Panels', () => {
         expect(node.fanIn, `Node "${node.label}" fanIn matches sum of file fanIns`).toBe(sumFanIn);
         expect(node.fanOut, `Node "${node.label}" fanOut matches sum of file fanOuts`).toBe(sumFanOut);
       }
+    });
+  });
+
+  describe('Scrollable expanded folder panels (> 14 files)', () => {
+    const fileIds25 = Array.from({ length: 25 }, (_, i) => `f_${String(i).padStart(2, '0')}`);
+
+    describe('computePanelWindow', () => {
+      it('shows all files when count <= 14 without top or bottom overflow', () => {
+        const fileIds10 = Array.from({ length: 10 }, (_, i) => `f_${i}`);
+        const win = computePanelWindow(fileIds10, 0);
+        expect(win.topCount).toBe(0);
+        expect(win.bottomCount).toBe(0);
+        expect(win.visibleCount).toBe(10);
+        expect(win.visibleFileIds.length).toBe(10);
+        expect(win.topFileIds.length).toBe(0);
+        expect(win.bottomFileIds.length).toBe(0);
+      });
+
+      it('at scroll offset 0: shows 0 top, 13 visible rows, and bottom overflow (14 total rows)', () => {
+        const win = computePanelWindow(fileIds25, 0);
+        expect(win.topCount).toBe(0);
+        expect(win.visibleCount).toBe(13);
+        expect(win.bottomCount).toBe(12); // 25 - 13 = 12
+        expect(win.topFileIds).toEqual([]);
+        expect(win.visibleFileIds).toEqual(fileIds25.slice(0, 13));
+        expect(win.bottomFileIds).toEqual(fileIds25.slice(13));
+        // Total rows rendered: 0 top + 13 visible + 1 bottom = 14
+        const totalRows = (win.topCount > 0 ? 1 : 0) + win.visibleCount + (win.bottomCount > 0 ? 1 : 0);
+        expect(totalRows).toBe(14);
+      });
+
+      it('at middle scroll offset: shows top overflow, 12 visible rows, and bottom overflow (14 total rows)', () => {
+        const win = computePanelWindow(fileIds25, 5);
+        expect(win.topCount).toBe(5);
+        expect(win.visibleCount).toBe(12);
+        expect(win.bottomCount).toBe(8); // 25 - (5 + 12) = 8
+        expect(win.topFileIds).toEqual(fileIds25.slice(0, 5));
+        expect(win.visibleFileIds).toEqual(fileIds25.slice(5, 17));
+        expect(win.bottomFileIds).toEqual(fileIds25.slice(17));
+        // Total rows rendered: 1 top + 12 visible + 1 bottom = 14
+        const totalRows = (win.topCount > 0 ? 1 : 0) + win.visibleCount + (win.bottomCount > 0 ? 1 : 0);
+        expect(totalRows).toBe(14);
+      });
+
+      it('at max scroll offset: shows top overflow, 13 visible rows, and 0 bottom overflow (14 total rows)', () => {
+        const maxOffset = 25 - 13; // 12
+        const win = computePanelWindow(fileIds25, maxOffset);
+        expect(win.topCount).toBe(12);
+        expect(win.visibleCount).toBe(13);
+        expect(win.bottomCount).toBe(0);
+        expect(win.topFileIds).toEqual(fileIds25.slice(0, 12));
+        expect(win.visibleFileIds).toEqual(fileIds25.slice(12, 25));
+        expect(win.bottomFileIds).toEqual([]);
+        // Total rows rendered: 1 top + 13 visible + 0 bottom = 14
+        const totalRows = (win.topCount > 0 ? 1 : 0) + win.visibleCount + (win.bottomCount > 0 ? 1 : 0);
+        expect(totalRows).toBe(14);
+      });
+
+      it('strictly preserves total rows <= 14 and full file partition across all possible offsets', () => {
+        for (let offset = -5; offset <= 30; offset++) {
+          const win = computePanelWindow(fileIds25, offset);
+          const totalRenderedRows =
+            (win.topCount > 0 ? 1 : 0) + win.visibleCount + (win.bottomCount > 0 ? 1 : 0);
+          expect(totalRenderedRows).toBeLessThanOrEqual(MAX_VISIBLE_ROWS);
+          expect(totalRenderedRows).toBe(14);
+
+          // Combined sets partition all 25 files with no duplicates and no missing files
+          const allRecombined = [...win.topFileIds, ...win.visibleFileIds, ...win.bottomFileIds];
+          expect(allRecombined).toEqual(fileIds25);
+        }
+      });
+    });
+
+    describe('deriveGraphEdges with scrollOffsets', () => {
+      const files: AnalysisResult['files'] = [];
+      for (let i = 0; i < 20; i++) {
+        const id = `src_f${String(i).padStart(2, '0')}`;
+        files.push({
+          id,
+          path: `folderA/f${i}.ts`,
+          folder: 'folderA',
+          category: 'service',
+          lines: 10,
+          hash: `ha${i}`,
+          fanIn: 0,
+          fanOut: 1,
+          reachedByFramework: false,
+        });
+      }
+      for (let i = 0; i < 20; i++) {
+        const id = `tgt_f${String(i).padStart(2, '0')}`;
+        files.push({
+          id,
+          path: `folderB/f${i}.ts`,
+          folder: 'folderB',
+          category: 'util',
+          lines: 10,
+          hash: `hb${i}`,
+          fanIn: 1,
+          fanOut: 0,
+          reachedByFramework: false,
+        });
+      }
+
+      // Edges: src_f00 -> tgt_f00, src_f05 -> tgt_f05, src_f18 -> tgt_f18
+      const rawEdges: AnalysisResult['edges'] = [
+        { from: 'src_f00', to: 'tgt_f00', kind: 'import', typeOnly: false },
+        { from: 'src_f05', to: 'tgt_f05', kind: 'import', typeOnly: false },
+        { from: 'src_f18', to: 'tgt_f18', kind: 'import', typeOnly: false },
+      ];
+
+      const res: AnalysisResult = {
+        schemaVersion: 1,
+        root: '/test',
+        framework: 'none',
+        files,
+        edges: rawEdges,
+        coverage: { resolvedInternal: 3, external: 0, excluded: 0, unresolved: 0, reexports: { found: 0, resolved: 0 }, failures: [] },
+        stats: { found: 40, parsed: 40, skipped: 0 },
+        skipped: [],
+      };
+      const graph = foldDirectories(res);
+
+      it('attaches edges correctly across top overflow, visible rows, and bottom overflow', () => {
+        // Both folderA and folderB open.
+        // Set folderA scrollOffset = 3:
+        // Top hidden: src_f00..src_f02 (3 files). src_f00 is in top hidden -> sourceHandle: 'source-more-top'
+        // Visible: src_f03..src_f14 (12 files). src_f05 is visible -> sourceHandle: 'source-src_f05'
+        // Bottom hidden: src_f15..src_f19 (5 files). src_f18 is in bottom hidden -> sourceHandle: 'source-more'
+        //
+        // Set folderB scrollOffset = 0:
+        // tgt_f00 is visible (0..12) -> targetHandle: 'target-tgt_f00'
+        // tgt_f05 is visible (0..12) -> targetHandle: 'target-tgt_f05'
+        // tgt_f18 is in bottom hidden (13..19) -> targetHandle: 'target-more'
+
+        const scrollOffsets = { folderA: 3, folderB: 0 };
+        const edges = deriveGraphEdges(files, rawEdges, graph, new Set(['folderA', 'folderB']), scrollOffsets);
+
+        // Edge 1: src_f00 (top hidden in A) -> tgt_f00 (visible in B)
+        const edge1 = edges.find((e) => e.source === 'folderA' && e.target === 'folderB' && e.targetHandle === 'target-tgt_f00');
+        expect(edge1).toBeDefined();
+        expect(edge1!.sourceHandle).toBe('source-more-top');
+        expect(edge1!.sourceRowId).toBe('folderA:more-top');
+        expect(edge1!.targetHandle).toBe('target-tgt_f00');
+        expect(edge1!.targetRowId).toBe('tgt_f00');
+
+        // Edge 2: src_f05 (visible in A) -> tgt_f05 (visible in B)
+        const edge2 = edges.find((e) => e.source === 'folderA' && e.target === 'folderB' && e.sourceHandle === 'source-src_f05');
+        expect(edge2).toBeDefined();
+        expect(edge2!.targetHandle).toBe('target-tgt_f05');
+
+        // Edge 3: src_f18 (bottom hidden in A) -> tgt_f18 (bottom hidden in B)
+        const edge3 = edges.find((e) => e.source === 'folderA' && e.target === 'folderB' && e.sourceHandle === 'source-more');
+        expect(edge3).toBeDefined();
+        expect(edge3!.sourceRowId).toBe('folderA:more');
+        expect(edge3!.targetHandle).toBe('target-more');
+        expect(edge3!.targetRowId).toBe('folderB:more');
+      });
+
+      it('scrolling target folder moves target edges to target-more-top', () => {
+        // Scroll folderB all the way to maxOffset = 7 (tgt_f00..tgt_f06 are in top hidden)
+        const scrollOffsets = { folderA: 0, folderB: 7 };
+        const edges = deriveGraphEdges(files, rawEdges, graph, new Set(['folderA', 'folderB']), scrollOffsets);
+
+        // tgt_f00 is in top hidden -> targetHandle must be target-more-top
+        const edgeTgtTop = edges.find((e) => e.sourceHandle === 'source-src_f00');
+        expect(edgeTgtTop).toBeDefined();
+        expect(edgeTgtTop!.targetHandle).toBe('target-more-top');
+        expect(edgeTgtTop!.targetRowId).toBe('folderB:more-top');
+      });
+
+      it('selection highlighting activates 1-hop neighbourhood for top overflow row', () => {
+        const scrollOffsets = { folderA: 3, folderB: 0 };
+        const edges = deriveGraphEdges(files, rawEdges, graph, new Set(['folderA', 'folderB']), scrollOffsets);
+
+        const active = computeActiveElements('folderA:more-top', edges);
+        expect(active).not.toBeNull();
+        expect(active!.rowIds.has('folderA:more-top')).toBe(true);
+        expect(active!.rowIds.has('tgt_f00')).toBe(true);
+        expect(active!.nodeIds.has('folderA')).toBe(true);
+        expect(active!.nodeIds.has('folderB')).toBe(true);
+      });
+    });
+
+    describe('GraphStore scroll offset state', () => {
+      it('updates scroll offset and resets offset on collapse', async () => {
+        const { useGraphStore } = await import('../src/store');
+        const store = useGraphStore.getState();
+
+        store.expandNode('folderA');
+        store.setScrollOffset('folderA', 5);
+        expect(useGraphStore.getState().scrollOffsets['folderA']).toBe(5);
+
+        // Clamps negative offsets to 0
+        store.setScrollOffset('folderA', -3);
+        expect(useGraphStore.getState().scrollOffsets['folderA']).toBe(0);
+
+        // Reset on collapse
+        store.setScrollOffset('folderA', 4);
+        store.collapseNode('folderA');
+        expect(useGraphStore.getState().scrollOffsets['folderA']).toBeUndefined();
+      });
     });
   });
 });

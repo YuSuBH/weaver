@@ -16,6 +16,7 @@ import type { LayoutEngine, LayoutResult } from './layout-engine';
 import {
   deriveGraphEdges,
   deriveFileFanMetrics,
+  computePanelWindow,
   type DerivedGraphEdge,
   MAX_VISIBLE_ROWS,
 } from './edges';
@@ -136,11 +137,17 @@ interface PanelNodeData extends Record<string, unknown> {
   panelOpacity: number;
   isSelected: boolean;
   visibleRows: PanelRowInfo[];
-  overflowCount: number;
-  overflowOpacity: number;
-  isOverflowSelected: boolean;
+  topOverflowCount: number;
+  topOverflowOpacity: number;
+  isTopOverflowSelected: boolean;
+  bottomOverflowCount: number;
+  bottomOverflowOpacity: number;
+  isBottomOverflowSelected: boolean;
   onCollapse: (id: string) => void;
   onSelect: (id: string) => void;
+  onScrollOffsetChange?: (id: string, offset: number) => void;
+  currentScrollOffset?: number;
+  maxScrollOffset?: number;
 }
 
 function PanelNodeComponent({ data }: NodeProps<Node<PanelNodeData>>) {
@@ -152,15 +159,43 @@ function PanelNodeComponent({ data }: NodeProps<Node<PanelNodeData>>) {
     [data],
   );
 
+  const wheelAccumulatorRef = useRef<number>(0);
+
+  const handleWheel = useCallback(
+    (e: React.WheelEvent) => {
+      // Prevent React Flow from zooming the canvas when wheeling over the panel
+      e.stopPropagation();
+
+      if (!data.onScrollOffsetChange || (data.maxScrollOffset ?? 0) <= 0) {
+        return;
+      }
+
+      wheelAccumulatorRef.current += e.deltaY;
+      const ROW_STEP_PX = 30;
+      if (Math.abs(wheelAccumulatorRef.current) >= ROW_STEP_PX) {
+        const steps = Math.trunc(wheelAccumulatorRef.current / ROW_STEP_PX);
+        wheelAccumulatorRef.current -= steps * ROW_STEP_PX;
+        const current = data.currentScrollOffset ?? 0;
+        const max = data.maxScrollOffset ?? 0;
+        const next = Math.max(0, Math.min(max, current + steps));
+        if (next !== current) {
+          data.onScrollOffsetChange(data.id, next);
+        }
+      }
+    },
+    [data],
+  );
+
   return (
     <div
-      className={`panel-node nodrag nopan ${data.isSelected ? 'panel-node--selected' : ''}`}
+      className={`panel-node nodrag nopan nowheel ${data.isSelected ? 'panel-node--selected' : ''}`}
       style={{
         width: '100%',
         height: '100%',
         opacity: data.panelOpacity,
         transition: 'opacity 0.15s ease, border-color 0.15s ease',
       }}
+      onWheel={handleWheel}
     >
       <div
         className="panel-node__header"
@@ -176,6 +211,41 @@ function PanelNodeComponent({ data }: NodeProps<Node<PanelNodeData>>) {
       </div>
 
       <div className="panel-node__rows">
+        {data.topOverflowCount > 0 && (
+          <div
+            className={`panel-node__row panel-node__row--more ${
+              data.isTopOverflowSelected ? 'panel-node__row--selected' : ''
+            }`}
+            style={{
+              opacity: data.topOverflowOpacity,
+              transition: 'opacity 0.15s ease',
+            }}
+            onClick={(e) => {
+              e.stopPropagation();
+              data.onSelect(`${data.id}:more-top`);
+            }}
+            title={`${data.topOverflowCount} more files above (scroll up to view)`}
+          >
+            <Handle
+              type="target"
+              position={Position.Left}
+              id="target-more-top"
+              isConnectable={false}
+              className="graph-handle"
+            />
+            <span className="panel-node__more-text">
+              +{data.topOverflowCount} more
+            </span>
+            <Handle
+              type="source"
+              position={Position.Right}
+              id="source-more-top"
+              isConnectable={false}
+              className="graph-handle"
+            />
+          </div>
+        )}
+
         {data.visibleRows.map((row) => (
           <div
             key={row.id}
@@ -219,19 +289,20 @@ function PanelNodeComponent({ data }: NodeProps<Node<PanelNodeData>>) {
           </div>
         ))}
 
-        {data.overflowCount > 0 && (
+        {data.bottomOverflowCount > 0 && (
           <div
             className={`panel-node__row panel-node__row--more ${
-              data.isOverflowSelected ? 'panel-node__row--selected' : ''
+              data.isBottomOverflowSelected ? 'panel-node__row--selected' : ''
             }`}
             style={{
-              opacity: data.overflowOpacity,
+              opacity: data.bottomOverflowOpacity,
               transition: 'opacity 0.15s ease',
             }}
             onClick={(e) => {
               e.stopPropagation();
               data.onSelect(`${data.id}:more`);
             }}
+            title={`${data.bottomOverflowCount} more files below (scroll down to view)`}
           >
             <Handle
               type="target"
@@ -241,7 +312,7 @@ function PanelNodeComponent({ data }: NodeProps<Node<PanelNodeData>>) {
               className="graph-handle"
             />
             <span className="panel-node__more-text">
-              +{data.overflowCount} more
+              +{data.bottomOverflowCount} more
             </span>
             <Handle
               type="source"
@@ -328,6 +399,8 @@ export interface CanvasProps {
   selection: string | null;
   categories: CategoryInfo[];
   layoutEngine: LayoutEngine;
+  scrollOffsets?: Record<string, number>;
+  onScrollOffsetChange?: (nodeId: string, offset: number) => void;
   onSelect: (id: string | null) => void;
   onToggleExpand: (id: string) => void;
   onExpand?: (id: string) => void;
@@ -342,6 +415,8 @@ export function Canvas({
   selection,
   categories,
   layoutEngine,
+  scrollOffsets: propScrollOffsets,
+  onScrollOffsetChange: propOnScrollOffsetChange,
   onSelect,
   onToggleExpand,
   onExpand,
@@ -350,6 +425,20 @@ export function Canvas({
   const handleExpand = onExpand ?? onToggleExpand;
   const handleCollapse = onCollapse ?? onToggleExpand;
   const [layoutResult, setLayoutResult] = useState<LayoutResult | null>(null);
+
+  const [localScrollOffsets, setLocalScrollOffsets] = useState<Record<string, number>>({});
+  const activeScrollOffsets = propScrollOffsets ?? localScrollOffsets;
+
+  const handleScrollOffsetChange = useCallback(
+    (nodeId: string, offset: number) => {
+      if (propOnScrollOffsetChange) {
+        propOnScrollOffsetChange(nodeId, offset);
+      } else {
+        setLocalScrollOffsets((prev) => ({ ...prev, [nodeId]: offset }));
+      }
+    },
+    [propOnScrollOffsetChange],
+  );
 
   // Layout re-computes whenever graph or expanded changes
   useEffect(() => {
@@ -368,8 +457,8 @@ export function Canvas({
 
   // Derive graph edges connecting folded nodes and open panel rows
   const derivedEdges = useMemo(() => {
-    return deriveGraphEdges(files, rawEdges, graph, expanded);
-  }, [files, rawEdges, graph, expanded]);
+    return deriveGraphEdges(files, rawEdges, graph, expanded, activeScrollOffsets);
+  }, [files, rawEdges, graph, expanded, activeScrollOffsets]);
 
   // Derive per-file graph fan-in and fan-out metrics (excluding intra-folder self-edges)
   const fileFanMetrics = useMemo(() => {
@@ -431,15 +520,11 @@ export function Canvas({
 
       // Expanded Panel Node
       const nodeFileIds = foldedNode?.fileIds ?? [];
-      const hasOverflow = nodeFileIds.length > MAX_VISIBLE_ROWS;
-      const visibleIds = hasOverflow
-        ? nodeFileIds.slice(0, MAX_VISIBLE_ROWS - 1)
-        : nodeFileIds;
-      const overflowCount = hasOverflow
-        ? nodeFileIds.length - (MAX_VISIBLE_ROWS - 1)
-        : 0;
+      const currentScrollOffset = activeScrollOffsets[ln.id] ?? 0;
+      const windowInfo = computePanelWindow(nodeFileIds, currentScrollOffset);
+      const maxScrollOffset = Math.max(0, nodeFileIds.length - (MAX_VISIBLE_ROWS - 1));
 
-      const visibleRows: PanelRowInfo[] = visibleIds.map((fid) => {
+      const visibleRows: PanelRowInfo[] = windowInfo.visibleFileIds.map((fid) => {
         const fileObj = filesById.get(fid);
         const name = fileObj ? getFileName(fileObj.path, ln.id) : fid;
         const category = fileObj?.category ?? null;
@@ -463,10 +548,15 @@ export function Canvas({
         };
       });
 
-      const overflowId = `${ln.id}:more`;
-      const isOverflowActive = !activeElements || activeElements.rowIds.has(overflowId);
-      const overflowOpacity = isOverflowActive ? 1 : 0.2;
-      const isOverflowSelected = selection === overflowId;
+      const topOverflowId = `${ln.id}:more-top`;
+      const isTopOverflowActive = !activeElements || activeElements.rowIds.has(topOverflowId);
+      const topOverflowOpacity = isTopOverflowActive ? 1 : 0.2;
+      const isTopOverflowSelected = selection === topOverflowId;
+
+      const bottomOverflowId = `${ln.id}:more`;
+      const isBottomOverflowActive = !activeElements || activeElements.rowIds.has(bottomOverflowId);
+      const bottomOverflowOpacity = isBottomOverflowActive ? 1 : 0.2;
+      const isBottomOverflowSelected = selection === bottomOverflowId;
 
       return {
         id: ln.id,
@@ -481,11 +571,17 @@ export function Canvas({
           panelOpacity: nodeOpacity,
           isSelected: isNodeSelected,
           visibleRows,
-          overflowCount,
-          overflowOpacity,
-          isOverflowSelected,
+          topOverflowCount: windowInfo.topCount,
+          topOverflowOpacity,
+          isTopOverflowSelected,
+          bottomOverflowCount: windowInfo.bottomCount,
+          bottomOverflowOpacity,
+          isBottomOverflowSelected,
           onCollapse: handleCollapse,
           onSelect,
+          onScrollOffsetChange: handleScrollOffsetChange,
+          currentScrollOffset,
+          maxScrollOffset,
         } satisfies PanelNodeData,
         style: { width: ln.width, height: ln.height },
         draggable: false,
@@ -503,8 +599,10 @@ export function Canvas({
     filesById,
     fileFanMetrics,
     categories,
+    activeScrollOffsets,
     handleExpand,
     handleCollapse,
+    handleScrollOffsetChange,
     onSelect,
   ]);
 

@@ -21,6 +21,8 @@ export function Shell() {
   const toggleExpanded = useGraphStore((s) => s.toggleExpanded);
   const expandNode = useGraphStore((s) => s.expandNode);
   const collapseNode = useGraphStore((s) => s.collapseNode);
+  const scrollOffsets = useGraphStore((s) => s.scrollOffsets);
+  const setScrollOffset = useGraphStore((s) => s.setScrollOffset);
 
   // Stable layout engine instance (never recreated).
   const layoutEngine = useMemo(() => new ElkLayoutEngine(), []);
@@ -39,6 +41,8 @@ export function Shell() {
               selection={selection}
               categories={categories}
               layoutEngine={layoutEngine}
+              scrollOffsets={scrollOffsets}
+              onScrollOffsetChange={setScrollOffset}
               onSelect={setSelection}
               onToggleExpand={toggleExpanded}
               onExpand={expandNode}

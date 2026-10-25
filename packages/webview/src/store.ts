@@ -56,6 +56,12 @@ export interface GraphStore {
   /** Set active tab. */
   setActiveTab: (tab: ActiveTab) => void;
 
+  /** Scroll offset for expanded panel nodes (nodeId -> file index offset). */
+  scrollOffsets: Record<string, number>;
+
+  /** Set scroll offset for an expanded panel node. */
+  setScrollOffset: (nodeId: string, offset: number) => void;
+
   /** Set active category. */
   setActiveCategory: (category: string | null) => void;
 }
@@ -78,6 +84,7 @@ export const useGraphStore = create<GraphStore>((set, get) => ({
   activeTab: 'files',
   activeCategory: null,
   categories: [],
+  scrollOffsets: {},
 
   setResult: (result: AnalysisResult) => {
     const expanded = get().expanded;
@@ -96,26 +103,42 @@ export const useGraphStore = create<GraphStore>((set, get) => ({
   },
 
   collapseNode: (nodeId: string) => {
-    const { expanded, result } = get();
+    const { expanded, result, scrollOffsets } = get();
     if (!expanded.has(nodeId)) return;
     const next = new Set(expanded);
     next.delete(nodeId);
+    const nextOffsets = { ...scrollOffsets };
+    delete nextOffsets[nodeId];
     const foldedGraph = result ? deriveFoldedGraph(result, next) : null;
-    set({ expanded: next, foldedGraph });
+    set({ expanded: next, foldedGraph, scrollOffsets: nextOffsets });
   },
 
   toggleExpanded: (nodeId: string) => {
-    const { expanded, result } = get();
+    const { expanded, result, scrollOffsets } = get();
     const next = new Set(expanded);
+    const nextOffsets = { ...scrollOffsets };
     if (next.has(nodeId)) {
       next.delete(nodeId);
+      delete nextOffsets[nodeId];
     } else {
       next.add(nodeId);
     }
     const foldedGraph = result
       ? deriveFoldedGraph(result, next)
       : null;
-    set({ expanded: next, foldedGraph });
+    set({ expanded: next, foldedGraph, scrollOffsets: nextOffsets });
+  },
+
+  setScrollOffset: (nodeId: string, offset: number) => {
+    const current = get().scrollOffsets[nodeId] ?? 0;
+    const nextVal = Math.max(0, offset);
+    if (current === nextVal) return;
+    set((state) => ({
+      scrollOffsets: {
+        ...state.scrollOffsets,
+        [nodeId]: nextVal,
+      },
+    }));
   },
 
   setSelection: (nodeId: string | null) => set({ selection: nodeId }),

@@ -13,6 +13,82 @@ export interface DerivedGraphEdge {
   weight: number;
 }
 
+export interface PanelWindowInfo {
+  topCount: number;
+  startIndex: number;
+  visibleCount: number;
+  bottomCount: number;
+  visibleFileIds: string[];
+  topFileIds: string[];
+  bottomFileIds: string[];
+}
+
+/**
+ * Computes the visible window of files for an expanded panel, keeping total rendered rows <= maxVisible (14).
+ * If total <= maxVisible, all files are visible (0 top, 0 bottom).
+ * If total > maxVisible:
+ * - At top (offset 0): 0 top overflow, 13 visible files, (total - 13) bottom overflow (14 rows total).
+ * - In middle: offset top overflow, 12 visible files, (total - offset - 12) bottom overflow (14 rows total).
+ * - At bottom (offset maxOffset): (total - 13) top overflow, 13 visible files, 0 bottom overflow (14 rows total).
+ */
+export function computePanelWindow(
+  fileIds: string[],
+  offset: number = 0,
+  maxVisible: number = MAX_VISIBLE_ROWS,
+): PanelWindowInfo {
+  const total = fileIds.length;
+  if (total <= maxVisible) {
+    return {
+      topCount: 0,
+      startIndex: 0,
+      visibleCount: total,
+      bottomCount: 0,
+      visibleFileIds: fileIds,
+      topFileIds: [],
+      bottomFileIds: [],
+    };
+  }
+
+  const maxOffset = Math.max(0, total - (maxVisible - 1));
+  const clampedOffset = Math.max(0, Math.min(offset, maxOffset));
+
+  let topCount: number;
+  let startIndex: number;
+  let visibleCount: number;
+  let bottomCount: number;
+
+  if (clampedOffset === 0) {
+    topCount = 0;
+    startIndex = 0;
+    visibleCount = maxVisible - 1;
+    bottomCount = total - visibleCount;
+  } else if (clampedOffset === maxOffset) {
+    topCount = maxOffset;
+    startIndex = maxOffset;
+    visibleCount = maxVisible - 1;
+    bottomCount = 0;
+  } else {
+    topCount = clampedOffset;
+    startIndex = clampedOffset;
+    visibleCount = maxVisible - 2;
+    bottomCount = total - (startIndex + visibleCount);
+  }
+
+  const topFileIds = fileIds.slice(0, startIndex);
+  const visibleFileIds = fileIds.slice(startIndex, startIndex + visibleCount);
+  const bottomFileIds = fileIds.slice(startIndex + visibleCount);
+
+  return {
+    topCount,
+    startIndex,
+    visibleCount,
+    bottomCount,
+    visibleFileIds,
+    topFileIds,
+    bottomFileIds,
+  };
+}
+
 /**
  * Derives the rendered edges between folded nodes and open panel rows.
  *
@@ -21,13 +97,15 @@ export interface DerivedGraphEdge {
  * - Between a row and a folded node when one side is folded.
  * - Between nodes when both are folded.
  * - Aggregate duplicates for folded sides.
- * - For files hidden under '+N more', attach the edge to the '+N more' row.
+ * - For files hidden under top '+N more', attach the edge to the top '+N more' row handle ('source-more-top' / 'target-more-top').
+ * - For files hidden under bottom '+N more', attach the edge to the bottom '+N more' row handle ('source-more' / 'target-more').
  */
 export function deriveGraphEdges(
   files: FileNode[],
   rawEdges: Edge[],
   foldedGraph: FoldedGraph,
   expanded: Set<string>,
+  scrollOffsets?: Record<string, number> | Map<string, number>,
 ): DerivedGraphEdge[] {
   // Map fileId -> folder (node id)
   const fileToNodeId = new Map<string, string>();
@@ -37,18 +115,25 @@ export function deriveGraphEdges(
     }
   }
 
-  // Precompute visible files for expanded nodes
-  const nodeVisibleFiles = new Map<string, Set<string>>();
+  // Precompute windows for expanded nodes
+  interface NodeWindowSets {
+    visible: Set<string>;
+    top: Set<string>;
+    bottom: Set<string>;
+  }
+
+  const nodeWindows = new Map<string, NodeWindowSets>();
   for (const node of foldedGraph.nodes) {
     if (expanded.has(node.id)) {
-      if (node.fileIds.length <= MAX_VISIBLE_ROWS) {
-        nodeVisibleFiles.set(node.id, new Set(node.fileIds));
-      } else {
-        nodeVisibleFiles.set(
-          node.id,
-          new Set(node.fileIds.slice(0, MAX_VISIBLE_ROWS - 1)),
-        );
-      }
+      const offset = scrollOffsets instanceof Map
+        ? (scrollOffsets.get(node.id) ?? 0)
+        : (scrollOffsets?.[node.id] ?? 0);
+      const win = computePanelWindow(node.fileIds, offset);
+      nodeWindows.set(node.id, {
+        visible: new Set(win.visibleFileIds),
+        top: new Set(win.topFileIds),
+        bottom: new Set(win.bottomFileIds),
+      });
     }
   }
 
@@ -80,10 +165,13 @@ export function deriveGraphEdges(
     let sourceRowId: string | undefined = undefined;
 
     if (sourceExpanded) {
-      const visible = nodeVisibleFiles.get(sourceNode);
-      if (visible && visible.has(raw.from)) {
+      const win = nodeWindows.get(sourceNode);
+      if (win && win.visible.has(raw.from)) {
         sourceHandle = `source-${raw.from}`;
         sourceRowId = raw.from;
+      } else if (win && win.top.has(raw.from)) {
+        sourceHandle = 'source-more-top';
+        sourceRowId = `${sourceNode}:more-top`;
       } else {
         sourceHandle = 'source-more';
         sourceRowId = `${sourceNode}:more`;
@@ -97,10 +185,13 @@ export function deriveGraphEdges(
     let targetRowId: string | undefined = undefined;
 
     if (targetExpanded) {
-      const visible = nodeVisibleFiles.get(targetNode);
-      if (visible && visible.has(raw.to)) {
+      const win = nodeWindows.get(targetNode);
+      if (win && win.visible.has(raw.to)) {
         targetHandle = `target-${raw.to}`;
         targetRowId = raw.to;
+      } else if (win && win.top.has(raw.to)) {
+        targetHandle = 'target-more-top';
+        targetRowId = `${targetNode}:more-top`;
       } else {
         targetHandle = 'target-more';
         targetRowId = `${targetNode}:more`;
