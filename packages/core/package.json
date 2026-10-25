@@ -16,6 +16,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "ignore": "^7.0.14",
     "zod": "^3.24.2"
   }
 }
