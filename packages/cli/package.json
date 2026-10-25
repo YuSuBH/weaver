@@ -10,9 +10,13 @@
       "import": "./dist/index.js"
     }
   },
+  "bin": {
+    "depgraph": "./dist/bin.js"
+  },
   "scripts": {
     "build": "tsc",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "depgraph": "tsx src/bin.ts"
   },
   "dependencies": {
     "@depgraph/core": "workspace:*"

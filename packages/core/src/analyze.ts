@@ -19,6 +19,7 @@ import {
   type SkippedFile,
 } from './contract.js';
 import { noneAdapter, type Adapter, type FsView } from './adapter.js';
+import { fileId } from './id.js';
 
 // ---------------------------------------------------------------------------
 // Public API
@@ -68,15 +69,6 @@ function makeFsView(rootDir: string): FsView {
       }
     },
   };
-}
-
-// ---------------------------------------------------------------------------
-// Stable id generation for FileNode
-// ---------------------------------------------------------------------------
-
-/** Derive a stable node id from the posix-relative file path. */
-function fileId(relPath: string): string {
-  return `file:${relPath}`;
 }
 
 // ---------------------------------------------------------------------------

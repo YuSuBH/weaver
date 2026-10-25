@@ -8,6 +8,12 @@ importers:
 
   .:
     devDependencies:
+      '@depgraph/cli':
+        specifier: workspace:*
+        version: link:packages/cli
+      '@depgraph/core':
+        specifier: workspace:*
+        version: link:packages/core
       '@types/node':
         specifier: ^22.13.4
         version: 22.20.5
