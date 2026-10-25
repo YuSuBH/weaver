@@ -16,7 +16,8 @@
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
-    "depgraph": "tsx src/bin.ts"
+    "depgraph": "tsx src/bin.ts",
+    "start": "tsx src/bin.ts"
   },
   "dependencies": {
     "@depgraph/core": "workspace:*"

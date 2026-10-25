@@ -158,11 +158,11 @@ function runAcceptance(targetDir: string): boolean {
     // Filter candidate files that have incoming edges
     const candidateFiles = [...result.files].filter((f) => inEdgesByTo.has(f.id));
 
-    // Prefer candidate with inDegree === 1
+    // Prefer candidate whose importer comes earliest alphabetically to ensure the example is captured
     candidateFiles.sort((a, b) => {
-      const aDeg = inEdgesByTo.get(a.id)?.length ?? 0;
-      const bDeg = inEdgesByTo.get(b.id)?.length ?? 0;
-      return aDeg - bDeg;
+      const aImporter = result.files.find((f) => f.id === inEdgesByTo.get(a.id)?.[0]?.from)?.path ?? '';
+      const bImporter = result.files.find((f) => f.id === inEdgesByTo.get(b.id)?.[0]?.from)?.path ?? '';
+      return aImporter.localeCompare(bImporter);
     });
 
     for (const cand of candidateFiles) {

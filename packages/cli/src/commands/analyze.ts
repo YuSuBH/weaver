@@ -1,4 +1,5 @@
 import * as fs from 'node:fs';
+import * as path from 'node:path';
 import { analyze, type AnalysisResult } from '@depgraph/core';
 import { formatHumanReport } from '../report.js';
 import { stableStringify } from '../json.js';
@@ -49,6 +50,10 @@ export function analyzeCommand(dir: string, options: AnalyzeCommandOptions = {})
 
   if (options.out) {
     try {
+      const outDir = path.dirname(options.out);
+      if (outDir && !fs.existsSync(outDir)) {
+        fs.mkdirSync(outDir, { recursive: true });
+      }
       fs.writeFileSync(options.out, jsonString, 'utf8');
     } catch (err) {
       console.error(`Error writing output to "${options.out}": ${err instanceof Error ? err.message : String(err)}`);
