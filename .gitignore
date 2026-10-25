@@ -3,3 +3,5 @@ dist
 .pnpm-store
 *.log
 coverage
+GLOBAL_RULES.md
+major
