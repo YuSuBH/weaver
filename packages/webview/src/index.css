@@ -1,0 +1,197 @@
+/* ===================================================================
+   DepGraph Webview – Styles
+   Uses VS Code theme CSS variables with sensible fallbacks for the
+   browser dev harness (dark theme).
+   =================================================================== */
+
+/* --- Reset & Base --- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  /* Fallback values when not running inside VS Code */
+  --vscode-editor-background: #1e1e1e;
+  --vscode-foreground: #cccccc;
+  --vscode-panel-border: #3c3c3c;
+  --vscode-sideBar-background: #252526;
+  --vscode-sideBarTitle-foreground: #bbbbbb;
+  --vscode-badge-background: #4d4d4d;
+  --vscode-badge-foreground: #cccccc;
+  --vscode-list-hoverBackground: #2a2d2e;
+  --vscode-editor-font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--vscode-editor-background);
+  color: var(--vscode-foreground);
+  font-family: var(--vscode-editor-font-family);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* --- Shell: Three-Column Grid --- */
+
+.shell {
+  display: grid;
+  grid-template-columns: 220px 1fr 340px;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.shell__map {
+  position: relative;
+  overflow: hidden;
+  border-left: 1px solid var(--vscode-panel-border);
+  border-right: 1px solid var(--vscode-panel-border);
+}
+
+.shell__loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: var(--vscode-foreground);
+  opacity: 0.6;
+  font-size: 14px;
+}
+
+/* --- Left Rail --- */
+
+.left-rail {
+  background: var(--vscode-sideBar-background);
+  padding: 12px 0;
+  overflow-y: auto;
+  user-select: none;
+}
+
+.left-rail__heading {
+  padding: 0 14px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--vscode-sideBarTitle-foreground);
+}
+
+.left-rail__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.left-rail__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  cursor: default;
+  transition: background 0.12s ease;
+}
+
+.left-rail__item:hover {
+  background: var(--vscode-list-hoverBackground);
+}
+
+.left-rail__swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.left-rail__name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.left-rail__count {
+  font-size: 11px;
+  background: var(--vscode-badge-background);
+  color: var(--vscode-badge-foreground);
+  padding: 1px 6px;
+  border-radius: 8px;
+  min-width: 20px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+/* --- Detail Pane --- */
+
+.detail-pane {
+  background: var(--vscode-sideBar-background);
+  padding: 12px 0;
+  overflow-y: auto;
+  user-select: none;
+}
+
+.detail-pane__heading {
+  padding: 0 16px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--vscode-sideBarTitle-foreground);
+}
+
+/* --- Error --- */
+
+.app-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  gap: 12px;
+  color: var(--vscode-foreground);
+}
+
+.app-error pre {
+  background: var(--vscode-sideBar-background);
+  border: 1px solid var(--vscode-panel-border);
+  padding: 12px 16px;
+  border-radius: 4px;
+  max-width: 600px;
+  overflow: auto;
+  font-size: 12px;
+}
+
+/* --- React Flow Overrides --- */
+
+.react-flow__background {
+  background: var(--vscode-editor-background) !important;
+}
+
+.react-flow__edge-path {
+  stroke: var(--vscode-panel-border) !important;
+}
+
+.react-flow__minimap {
+  display: none;
+}
+
+/* Ensure nodes have no default React Flow styling clashes */
+.react-flow__node-folded {
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}

@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "root": "/workspace/demo-app",
+  "framework": "react",
+  "files": [
+    {
+      "id": "file-1",
+      "path": "src/index.ts",
+      "folder": "src",
+      "category": "entry",
+      "lines": 15,
+      "hash": "a1b2c3d4e5f67890",
+      "fanIn": 0,
+      "fanOut": 2,
+      "reachedByFramework": true
+    },
+    {
+      "id": "file-2",
+      "path": "src/app.tsx",
+      "folder": "src",
+      "category": "component",
+      "lines": 42,
+      "hash": "b2c3d4e5f6a17890",
+      "fanIn": 1,
+      "fanOut": 2,
+      "reachedByFramework": true
+    },
+    {
+      "id": "file-3",
+      "path": "src/components/Button.tsx",
+      "folder": "src/components",
+      "category": "component",
+      "lines": 28,
+      "hash": "c3d4e5f6a1b27890",
+      "fanIn": 2,
+      "fanOut": 0,
+      "reachedByFramework": true
+    },
+    {
+      "id": "file-4",
+      "path": "src/components/Card.tsx",
+      "folder": "src/components",
+      "category": "component",
+      "lines": 35,
+      "hash": "d4e5f6a1b2c37890",
+      "fanIn": 1,
+      "fanOut": 2,
+      "reachedByFramework": true
+    },
+    {
+      "id": "file-5",
+      "path": "src/utils/math.ts",
+      "folder": "src/utils",
+      "category": "utility",
+      "lines": 18,
+      "hash": "e5f6a1b2c3d47890",
+      "fanIn": 1,
+      "fanOut": 0,
+      "reachedByFramework": false
+    },
+    {
+      "id": "file-6",
+      "path": "package.json",
+      "folder": ".",
+      "category": null,
+      "lines": 22,
+      "hash": "f6a1b2c3d4e57890",
+      "fanIn": 0,
+      "fanOut": 0,
+      "reachedByFramework": false
+    }
+  ],
+  "edges": [
+    {
+      "from": "file-1",
+      "to": "file-2",
+      "kind": "import",
+      "typeOnly": false
+    },
+    {
+      "from": "file-1",
+      "to": "file-3",
+      "kind": "reexport",
+      "typeOnly": false
+    },
+    {
+      "from": "file-2",
+      "to": "file-4",
+      "kind": "import",
+      "typeOnly": false
+    },
+    {
+      "from": "file-4",
+      "to": "file-3",
+      "kind": "import",
+      "typeOnly": false
+    },
+    {
+      "from": "file-4",
+      "to": "file-5",
+      "kind": "dynamic",
+      "typeOnly": false
+    }
+  ],
+  "coverage": {
+    "resolvedInternal": 5,
+    "external": 3,
+    "excluded": 0,
+    "unresolved": 1,
+    "reexports": {
+      "found": 1,
+      "resolved": 1
+    },
+    "failures": [
+      {
+        "reason": "file-not-found",
+        "count": 1,
+        "examples": [
+          {
+            "from": "src/app.tsx",
+            "specifier": "./missing-widget"
+          }
+        ]
+      }
+    ]
+  },
+  "stats": {
+    "found": 7,
+    "parsed": 6,
+    "skipped": 1
+  },
+  "skipped": [
+    {
+      "path": "src/assets/logo.png",
+      "reason": "binary file"
+    }
+  ]
+}
