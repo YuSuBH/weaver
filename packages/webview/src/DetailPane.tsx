@@ -91,6 +91,7 @@ export function DetailPane() {
   if (!result) return <aside className="detail-pane" />;
   const selectedFile = fileDetail(result, selection ?? '');
   const selectedFolder = foldedGraph?.nodes.find((node) => node.id === selection);
+  const selectedFolderDetail = selectedFolder ? folderDetail(selectedFolder, result) : null;
   const summary = repoSummary(result);
 
   const selectedFileSplit = selectedFile ? splitPath(selectedFile.path) : null;
@@ -207,8 +208,16 @@ export function DetailPane() {
             </div>
           )}
         </>
-      ) : selectedFolder ? (
+      ) : selectedFolder && selectedFolderDetail ? (
         <>
+          <div className="detail-pane__file-header">
+            <span className="detail-pane__file-label">folder</span>
+            <h3 className="detail-pane__file-title" title={selectedFolder.folder}>
+              <span className="detail-pane__file-title-name">
+                {selectedFolder.folder === '.' ? './' : `${selectedFolder.folder.replace(/\\/g, '/').replace(/\/+$/, '')}/`}
+              </span>
+            </h3>
+          </div>
           <div className="detail-pane__tabs">
             <button type="button" className={activeTab === 'structure' ? 'detail-pane__tab--active' : ''} onClick={() => setActiveTab('structure')}>Structure</button>
             <button type="button" className={activeTab === 'explanation' ? 'detail-pane__tab--active' : ''} onClick={() => setActiveTab('explanation')}>Explanation</button>
@@ -217,9 +226,47 @@ export function DetailPane() {
             <p className="detail-pane__empty">Explanations arrive in a later version.</p>
           ) : (
             <div className="detail-pane__content">
-              <h3>{selectedFolder.label}</h3>
-              <p>{selectedFolder.fileCount} files</p>
-              {folderDetail(selectedFolder, result).categories.map((item) => <p key={item.category}>{item.category}: {item.count}</p>)}
+              <div className="detail-pane__meta-table">
+                <span className="detail-pane__meta-label">Files</span>
+                <span className="detail-pane__meta-value">{selectedFolderDetail.fileCount}</span>
+
+                <span className="detail-pane__meta-label">Imported from outside by</span>
+                <span className="detail-pane__meta-value">
+                  <span className="detail-pane__row-badge--in">{selectedFolderDetail.fanIn}</span> files
+                </span>
+
+                <span className="detail-pane__meta-label">Imports from outside</span>
+                <span className="detail-pane__meta-value">
+                  {selectedFolderDetail.fanOut} files
+                </span>
+              </div>
+
+              <div className="detail-pane__section">
+                <div className="detail-pane__section-heading">
+                  <span className="detail-pane__section-title">
+                    <span className="detail-pane__unidentified-heading">Kinds of file inside</span>
+                  </span>
+                </div>
+                <div className="detail-pane__rows-list">
+                  {selectedFolderDetail.fileTypes.length === 0 ? (
+                    <div className="detail-pane__more-count">No files inside</div>
+                  ) : (
+                    selectedFolderDetail.fileTypes.map((item) => {
+                      const catIdx = categories.findIndex((c) => c.category === item.category);
+                      const color = catIdx >= 0 ? categoryColour(catIdx) : '#8c8c8c';
+                      return (
+                        <div key={item.category} className="detail-pane__row detail-pane__row--static">
+                          <div className="detail-pane__meta-kind">
+                            <span className="detail-pane__swatch" style={{ backgroundColor: color }} />
+                            <span className="detail-pane__meta-value">{item.category}</span>
+                          </div>
+                          <span className="detail-pane__section-total">{item.count}</span>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
             </div>
           )}
         </>

@@ -257,7 +257,8 @@ body,
 
 .detail-pane__meta-table {
   display: grid;
-  grid-template-columns: 115px 1fr;
+  grid-template-columns: max-content 1fr;
+  column-gap: 20px;
   row-gap: 6px;
   align-items: center;
   font-size: 12px;
@@ -433,6 +434,14 @@ body,
 .detail-pane__row:hover,
 .detail-pane__row--hovered {
   background: var(--vscode-list-hoverBackground, #2a2d2e);
+}
+
+.detail-pane__row--static {
+  cursor: default;
+}
+
+.detail-pane__row--static:hover {
+  background: transparent;
 }
 
 .detail-pane__row-path {

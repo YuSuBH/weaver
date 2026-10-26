@@ -71,5 +71,11 @@ describe('detail selectors', () => {
         { category: 'Unclassified', count: 2 },
       ],
     });
+    expect(folderDetail(node!, result)).toMatchObject({
+      fileCount: 4,
+      fanIn: 0,
+      fanOut: 0,
+      fileTypes: [{ category: '.ts', count: 4 }],
+    });
   });
 });

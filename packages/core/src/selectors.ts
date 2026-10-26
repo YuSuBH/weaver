@@ -1,5 +1,5 @@
 import type { AnalysisResult, Edge, FileNode } from './contract.js';
-import type { FoldedNode } from './fold.js';
+import { getFileType, type FoldedNode } from './fold.js';
 
 export interface SummaryFile {
   id: string;
@@ -48,6 +48,7 @@ export interface FolderDetail {
   folder: string;
   fileCount: number;
   categories: { category: string; count: number }[];
+  fileTypes: { category: string; count: number }[];
   fanIn: number;
   fanOut: number;
 }
@@ -165,10 +166,21 @@ export function folderDetail(node: FoldedNode, result?: AnalysisResult): FolderD
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([category, count]) => ({ category, count }));
   })();
+
+  const typeCounts = new Map<string, number>();
+  for (const file of files) {
+    const type = getFileType(file.path);
+    typeCounts.set(type, (typeCounts.get(type) ?? 0) + 1);
+  }
+  const fileTypes = [...typeCounts.entries()]
+    .sort(([aType, aCount], [bType, bCount]) => bCount - aCount || aType.localeCompare(bType))
+    .map(([category, count]) => ({ category, count }));
+
   return {
     folder: node.folder,
     fileCount: node.fileCount,
     categories,
+    fileTypes,
     fanIn: node.fanIn,
     fanOut: node.fanOut,
   };
