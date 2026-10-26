@@ -10,6 +10,7 @@ import {
   getNodesBounds,
 } from '../src/viewport';
 import bigRepoJson from '../../../fixtures/big-repo.json';
+import { getFileType } from '@depgraph/core';
 
 const FIXTURE: AnalysisResult = {
   schemaVersion: 1,
@@ -47,6 +48,22 @@ const FIXTURE: AnalysisResult = {
 };
 
 describe('Phase 4B – Expandable Folder Panels', () => {
+  it('sums matched files across folded nodes to each rail category count', () => {
+    const result = bigRepoJson as AnalysisResult;
+    const graph = foldDirectories(result);
+    const categories = [...new Set(result.files.map((file) => getFileType(file.path)))];
+    for (const category of categories) {
+      const matchedInNodes = graph.nodes.reduce(
+        (sum, node) => sum + node.fileIds.filter((id) => {
+          const file = result.files.find((candidate) => candidate.id === id);
+          return file !== undefined && getFileType(file.path) === category;
+        }).length,
+        0,
+      );
+      expect(matchedInNodes).toBe(result.files.filter((file) => getFileType(file.path) === category).length);
+    }
+  });
+
   describe('Panel sizing & Layout determinism with open panels', () => {
     it('computes node height dependent on row count when expanded', () => {
       const foldedSize = calculateNodeSize('test', 2, 5, false);

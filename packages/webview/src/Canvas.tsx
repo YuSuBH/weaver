@@ -10,7 +10,11 @@ import {
   Position,
   useReactFlow,
 } from '@xyflow/react';
+// The stylesheet is resolved by the bundler; @xyflow/react does not provide
+// TypeScript declarations for this side-effect import.
+// @ts-expect-error -- CSS imports are handled by the webview bundler.
 import '@xyflow/react/dist/style.css';
+import { getFileType, walk } from '@depgraph/core';
 import type { FoldedGraph, FileNode, Edge as RawEdge } from '@depgraph/core';
 import type { LayoutEngine, LayoutResult } from './layout-engine';
 import {
@@ -23,8 +27,7 @@ import {
 import { computeActiveElements } from './selection';
 import { computeRefitViewport } from './viewport';
 import { categoryColour } from './palette';
-import type { CategoryInfo } from './store';
-import { getFileType } from '@depgraph/core';
+import type { CategoryInfo, RelationMode } from './store';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -63,6 +66,8 @@ interface FoldedNodeData extends Record<string, unknown> {
   onExpand: (id: string) => void;
   onSelect: (id: string) => void;
   onHover: (id: string | null) => void;
+  matchedCount: number;
+  activeCategory: string | null;
 }
 
 function FoldedNodeComponent({ data }: NodeProps<Node<FoldedNodeData>>) {
@@ -105,6 +110,7 @@ function FoldedNodeComponent({ data }: NodeProps<Node<FoldedNodeData>>) {
             ↓{data.fanIn} ↑{data.fanOut}
           </span>
         </div>
+        {data.activeCategory ? <div className="folded-node__match">{data.matchedCount} of {data.fileCount} matched</div> : null}
       </div>
       <Handle
         type="source"
@@ -153,6 +159,8 @@ interface PanelNodeData extends Record<string, unknown> {
   onScrollOffsetChange?: (id: string, offset: number) => void;
   currentScrollOffset?: number;
   maxScrollOffset?: number;
+  matchedCount: number;
+  activeCategory: string | null;
 }
 
 function PanelNodeComponent({ data }: NodeProps<Node<PanelNodeData>>) {
@@ -213,6 +221,7 @@ function PanelNodeComponent({ data }: NodeProps<Node<PanelNodeData>>) {
         <span className="panel-node__metrics">
           ↓{data.fanIn} ↑{data.fanOut}
         </span>
+        {data.activeCategory ? <span className="panel-node__match">{data.matchedCount} of {data.fileCount} matched</span> : null}
       </div>
 
       <div className="panel-node__rows">
@@ -406,6 +415,9 @@ export interface CanvasProps {
   selection: string | null;
   hover: string | null;
   categories: CategoryInfo[];
+  activeCategory: string | null;
+  relationMode: RelationMode | null;
+  relationDepth: number;
   layoutEngine: LayoutEngine;
   scrollOffsets?: Record<string, number>;
   onScrollOffsetChange?: (nodeId: string, offset: number) => void;
@@ -424,6 +436,9 @@ export function Canvas({
   selection,
   hover,
   categories,
+  activeCategory,
+  relationMode,
+  relationDepth,
   layoutEngine,
   scrollOffsets: propScrollOffsets,
   onScrollOffsetChange: propOnScrollOffsetChange,
@@ -478,8 +493,16 @@ export function Canvas({
 
   // 1-hop selection neighbourhood
   const activeElements = useMemo(() => {
+    if (relationMode) return null;
     return computeActiveElements(hover ?? selection, derivedEdges);
-  }, [hover, selection, derivedEdges]);
+  }, [hover, selection, derivedEdges, relationMode]);
+
+  const relationFileIds = useMemo(() => {
+    if (!relationMode || !selection) return null;
+    const distances = walk(rawEdges, selection, relationMode === 'blast' ? 'reverse' : 'forward', relationDepth);
+    distances.set(selection, 0);
+    return distances;
+  }, [rawEdges, relationMode, relationDepth, selection]);
 
   // Files map for fast lookup
   const filesById = useMemo(() => {
@@ -499,10 +522,16 @@ export function Canvas({
       const fileCount = foldedNode?.fileCount ?? 0;
       const fanIn = foldedNode?.fanIn ?? 0;
       const fanOut = foldedNode?.fanOut ?? 0;
+      const nodeFileIds = foldedNode?.fileIds ?? [];
+      const matchedCount = activeCategory
+        ? nodeFileIds.filter((id) => getFileType(filesById.get(id)?.path ?? '') === activeCategory).length
+        : 0;
 
       // Determine active opacity
       const isNodeActive = !activeElements || activeElements.nodeIds.has(ln.id);
-      const nodeOpacity = isNodeActive ? 1 : 0.2;
+      const categoryActive = !activeCategory || matchedCount > 0;
+      const relationActive = !relationFileIds || nodeFileIds.some((id) => relationFileIds.has(id));
+      const nodeOpacity = isNodeActive && categoryActive && relationActive ? 1 : 0.2;
       const isNodeSelected = selection === ln.id;
 
       if (!isExpanded) {
@@ -521,6 +550,8 @@ export function Canvas({
             onExpand: handleExpand,
             onSelect,
             onHover,
+            matchedCount,
+            activeCategory,
           } satisfies FoldedNodeData,
           style: { width: ln.width, height: ln.height },
           draggable: false,
@@ -531,7 +562,6 @@ export function Canvas({
       }
 
       // Expanded Panel Node
-      const nodeFileIds = foldedNode?.fileIds ?? [];
       const currentScrollOffset = activeScrollOffsets[ln.id] ?? 0;
       const windowInfo = computePanelWindow(nodeFileIds, currentScrollOffset);
       const maxScrollOffset = Math.max(0, nodeFileIds.length - (MAX_VISIBLE_ROWS - 1));
@@ -545,7 +575,9 @@ export function Canvas({
         const fanIn = metrics?.fanIn ?? 0;
         const fanOut = metrics?.fanOut ?? 0;
         const isRowActive = !activeElements || activeElements.rowIds.has(fid);
-        const rowOpacity = isRowActive ? 1 : 0.2;
+        const categoryMatch = !activeCategory || category === activeCategory;
+        const relationMatch = !relationFileIds || relationFileIds.has(fid);
+        const rowOpacity = isRowActive && categoryMatch && relationMatch ? 1 : 0.2;
         const isRowSelected = selection === fid;
 
         return {
@@ -562,12 +594,12 @@ export function Canvas({
 
       const topOverflowId = `${ln.id}:more-top`;
       const isTopOverflowActive = !activeElements || activeElements.rowIds.has(topOverflowId);
-      const topOverflowOpacity = isTopOverflowActive ? 1 : 0.2;
+      const topOverflowOpacity = isTopOverflowActive && !activeCategory && !relationFileIds ? 1 : 0.2;
       const isTopOverflowSelected = selection === topOverflowId;
 
       const bottomOverflowId = `${ln.id}:more`;
       const isBottomOverflowActive = !activeElements || activeElements.rowIds.has(bottomOverflowId);
-      const bottomOverflowOpacity = isBottomOverflowActive ? 1 : 0.2;
+      const bottomOverflowOpacity = isBottomOverflowActive && !activeCategory && !relationFileIds ? 1 : 0.2;
       const isBottomOverflowSelected = selection === bottomOverflowId;
 
       return {
@@ -595,6 +627,8 @@ export function Canvas({
           onScrollOffsetChange: handleScrollOffsetChange,
           currentScrollOffset,
           maxScrollOffset,
+          matchedCount,
+          activeCategory,
         } satisfies PanelNodeData,
         style: { width: ln.width, height: ln.height },
         draggable: false,
@@ -608,6 +642,8 @@ export function Canvas({
     graph.nodes,
     expanded,
     activeElements,
+    activeCategory,
+    relationFileIds,
     selection,
     filesById,
     fileFanMetrics,

@@ -1,4 +1,5 @@
-import { fileDetail, folderDetail, repoSummary, getFileType } from '@depgraph/core';
+import { computeInsights, dependencyChain, fileDetail, folderDetail, repoSummary, getFileType, blastRadius } from '@depgraph/core';
+import { useMemo, useState } from 'react';
 import { useGraphStore } from './store';
 import { categoryColour } from './palette';
 
@@ -88,11 +89,17 @@ export function DetailPane() {
   const selectFile = useGraphStore((s) => s.selectFile);
   const setHover = useGraphStore((s) => s.setHover);
   const openFile = useGraphStore((s) => s.openFile);
+  const relationMode = useGraphStore((s) => s.relationMode);
+  const relationDepth = useGraphStore((s) => s.relationDepth);
+  const toggleRelation = useGraphStore((s) => s.toggleRelation);
+  const setRelationDepth = useGraphStore((s) => s.setRelationDepth);
   if (!result) return <aside className="detail-pane" />;
   const selectedFile = fileDetail(result, selection ?? '');
   const selectedFolder = foldedGraph?.nodes.find((node) => node.id === selection);
   const selectedFolderDetail = selectedFolder ? folderDetail(selectedFolder, result) : null;
   const summary = repoSummary(result);
+  const insights = useMemo(() => computeInsights(result), [result]);
+  const [insightsOpen, setInsightsOpen] = useState(false);
 
   const selectedFileSplit = selectedFile ? splitPath(selectedFile.path) : null;
   const fileType = selectedFile ? getFileType(selectedFile.path) : null;
@@ -150,6 +157,53 @@ export function DetailPane() {
                 <span className="detail-pane__meta-value">
                   <span className="detail-pane__row-badge--in">{selectedFile.dependents.length}</span> files
                 </span>
+              </div>
+
+              <div className="detail-pane__section">
+                <div className="detail-pane__section-heading">
+                  <strong>Explore relationships</strong>
+                </div>
+                <div className="detail-pane__relation-controls">
+                  {(['blast', 'dependency'] as const).map((mode) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      className={relationMode === mode ? 'detail-pane__relation-button--active' : ''}
+                      onClick={() => toggleRelation(mode)}
+                    >
+                      {mode === 'blast' ? 'Blast radius' : 'Dependency chain'}
+                    </button>
+                  ))}
+                  <label>
+                    Depth
+                    <select value={relationDepth} onChange={(event) => setRelationDepth(Number(event.target.value))}>
+                      {[1, 2, 3, 4].map((depth) => <option key={depth} value={depth}>{depth}</option>)}
+                    </select>
+                  </label>
+                </div>
+                <p className="detail-pane__relation-note">Deeper returns most of the repository.</p>
+                {relationMode ? (
+                  <div className="detail-pane__rows-list">
+                    {[...(relationMode === 'blast' ? blastRadius(result.edges, selectedFile.id, relationDepth) : dependencyChain(result.edges, selectedFile.id, relationDepth))]
+                      .map(([id, distance]) => {
+                        const related = result.files.find((file) => file.id === id);
+                        return related ? (
+                          <DetailFileRow
+                            key={id}
+                            id={id}
+                            path={related.path}
+                            badge={`distance ${distance}`}
+                            badgeType="tag"
+                            hover={hover === id}
+                            onSelect={() => selectFile(id)}
+                            onHover={() => setHover(id)}
+                            onLeave={() => setHover(null)}
+                            onOpen={() => openFile(related.path)}
+                          />
+                        ) : null;
+                      })}
+                  </div>
+                ) : null}
               </div>
 
               <div className="detail-pane__section">
@@ -378,6 +432,33 @@ export function DetailPane() {
                 <div className="detail-pane__section-heading">
                   <span className="detail-pane__unidentified-heading">Unidentified by convention</span>
                   <span className="detail-pane__section-total">{summary.unidentifiedCount}</span>
+                </div>
+                <div className="detail-pane__section detail-pane__insights">
+                  <button type="button" className="detail-pane__insights-toggle" onClick={() => setInsightsOpen((open) => !open)}>
+                    <span>{insightsOpen ? '▾' : '▸'} Insights</span>
+                  </button>
+                  {insightsOpen ? insights.map((insight) => (
+                    <div key={insight.kind} className="detail-pane__insight">
+                      <p>{insight.sentence}</p>
+                      <div className="detail-pane__rows-list">
+                        {[...new Set(insight.fileIds)].map((id) => {
+                          const file = result.files.find((candidate) => candidate.id === id);
+                          return file ? (
+                            <DetailFileRow
+                              key={id}
+                              id={id}
+                              path={file.path}
+                              hover={hover === id}
+                              onSelect={() => selectFile(id)}
+                              onHover={() => setHover(id)}
+                              onLeave={() => setHover(null)}
+                              onOpen={() => openFile(file.path)}
+                            />
+                          ) : null;
+                        })}
+                      </div>
+                    </div>
+                  )) : null}
                 </div>
                 <p className="detail-pane__unidentified-info">
                   {summary.framework === 'none'

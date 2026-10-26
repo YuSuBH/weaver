@@ -108,6 +108,11 @@ body,
   background: var(--vscode-list-hoverBackground);
 }
 
+.left-rail__item--active {
+  background: var(--vscode-list-activeSelectionBackground);
+  color: var(--vscode-list-activeSelectionForeground);
+}
+
 .left-rail__swatch {
   display: inline-block;
   width: 10px;
@@ -519,6 +524,64 @@ body,
   padding-left: 0;
 }
 
+.detail-pane__relation-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.detail-pane__relation-controls button,
+.detail-pane__relation-controls select,
+.detail-pane__insights-toggle {
+  border: 1px solid var(--vscode-panel-border);
+  background: var(--vscode-editor-background);
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  padding: 3px 6px;
+  border-radius: 3px;
+}
+
+.detail-pane__relation-button--active {
+  border-color: var(--vscode-focusBorder) !important;
+}
+
+.detail-pane__relation-controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+}
+
+.detail-pane__relation-note {
+  color: var(--vscode-descriptionForeground, #8c8c8c);
+  font-size: 11px;
+  margin: 5px 0;
+}
+
+.detail-pane__insights {
+  border-top: 1px solid var(--vscode-panel-border);
+  padding-top: 10px;
+}
+
+.detail-pane__insights-toggle {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  padding: 3px 0;
+}
+
+.detail-pane__insight {
+  margin-top: 10px;
+}
+
+.detail-pane__insight p {
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+
 /* Unidentified by convention section */
 .detail-pane__section--unidentified {
   margin-top: 20px;
@@ -613,6 +676,12 @@ body,
   align-items: center;
   justify-content: center;
   gap: 5px;
+}
+
+.folded-node__match,
+.panel-node__match {
+  color: var(--vscode-descriptionForeground, #8c8c8c);
+  font-size: 10px;
 }
 
 .folded-node__count {

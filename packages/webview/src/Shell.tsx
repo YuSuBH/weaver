@@ -18,6 +18,9 @@ export function Shell() {
   const selection = useGraphStore((s) => s.selection);
   const hover = useGraphStore((s) => s.hover);
   const categories = useGraphStore((s) => s.categories);
+  const activeCategory = useGraphStore((s) => s.activeCategory);
+  const relationMode = useGraphStore((s) => s.relationMode);
+  const relationDepth = useGraphStore((s) => s.relationDepth);
   const setSelection = useGraphStore((s) => s.setSelection);
   const setHover = useGraphStore((s) => s.setHover);
   useEffect(() => {
@@ -53,6 +56,9 @@ export function Shell() {
               selection={selection}
               hover={hover}
               categories={categories}
+              activeCategory={activeCategory}
+              relationMode={relationMode}
+              relationDepth={relationDepth}
               layoutEngine={layoutEngine}
               scrollOffsets={scrollOffsets}
               onScrollOffsetChange={setScrollOffset}

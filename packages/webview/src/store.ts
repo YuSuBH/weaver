@@ -9,6 +9,7 @@ export interface CategoryInfo {
 }
 
 export type ActiveTab = 'structure' | 'explanation';
+export type RelationMode = 'blast' | 'dependency';
 
 export interface GraphStore {
   /** Raw analysis result from the data source. */
@@ -31,6 +32,8 @@ export interface GraphStore {
 
   /** Active category filter (or null for 'all'). */
   activeCategory: string | null;
+  relationMode: RelationMode | null;
+  relationDepth: number;
 
   /** Derived category list from the result. */
   categories: CategoryInfo[];
@@ -65,6 +68,8 @@ export interface GraphStore {
 
   /** Set active category. */
   setActiveCategory: (category: string | null) => void;
+  toggleRelation: (mode: RelationMode) => void;
+  setRelationDepth: (depth: number) => void;
   setOpenFile: (handler: ((path: string) => void) | undefined) => void;
   openFile: (path: string) => void;
 }
@@ -86,6 +91,8 @@ export const useGraphStore = create<GraphStore>((set, get) => ({
   hover: null,
   activeTab: 'structure',
   activeCategory: null,
+  relationMode: null,
+  relationDepth: 2,
   categories: [],
   scrollOffsets: {},
   openFile: () => undefined,
@@ -145,7 +152,7 @@ export const useGraphStore = create<GraphStore>((set, get) => ({
     }));
   },
 
-  setSelection: (nodeId: string | null) => set({ selection: nodeId }),
+  setSelection: (nodeId: string | null) => set({ selection: nodeId, relationMode: null }),
   selectFile: (fileId: string) => {
     const { result, foldedGraph, expanded } = get();
     const file = result?.files.find((candidate) => candidate.id === fileId);
@@ -158,14 +165,19 @@ export const useGraphStore = create<GraphStore>((set, get) => ({
         expanded: nextExpanded,
         foldedGraph: result ? deriveFoldedGraph(result, nextExpanded) : null,
         selection: fileId,
+        relationMode: null,
       });
       return;
     }
-    set({ selection: fileId });
+    set({ selection: fileId, relationMode: null });
   },
   setHover: (nodeId: string | null) => set({ hover: nodeId }),
   setActiveTab: (tab: ActiveTab) => set({ activeTab: tab }),
   setActiveCategory: (category: string | null) =>
     set({ activeCategory: category }),
+  toggleRelation: (mode: RelationMode) =>
+    set((state) => ({ relationMode: state.relationMode === mode ? null : mode })),
+  setRelationDepth: (depth: number) =>
+    set({ relationDepth: Math.max(1, Math.min(4, depth)) }),
   setOpenFile: (handler) => set({ openFile: handler ?? (() => undefined) }),
 }));
