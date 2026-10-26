@@ -29,11 +29,13 @@ export interface FileReference {
   id: string;
   path: string;
   kind: Edge['kind'];
+  typeOnly?: boolean;
 }
 
 export interface FileDetail {
   id: string;
   path: string;
+  folder: string;
   category: string | null;
   lines: number;
   fanIn: number;
@@ -112,7 +114,7 @@ export function repoSummary(result: AnalysisResult): RepoSummary {
 }
 
 function reference(file: FileNode, edge: Edge): FileReference {
-  return { id: file.id, path: file.path, kind: edge.kind };
+  return { id: file.id, path: file.path, kind: edge.kind, typeOnly: edge.typeOnly };
 }
 
 export function fileDetail(result: AnalysisResult, fileId: string): FileDetail | null {
@@ -139,6 +141,7 @@ export function fileDetail(result: AnalysisResult, fileId: string): FileDetail |
   return {
     id: file.id,
     path: file.path,
+    folder: file.folder,
     category: file.category,
     lines: file.lines,
     fanIn: file.fanIn,

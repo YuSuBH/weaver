@@ -1,5 +1,6 @@
-import { fileDetail, folderDetail, repoSummary, getFileType, type SummaryFile } from '@depgraph/core';
+import { fileDetail, folderDetail, repoSummary, getFileType } from '@depgraph/core';
 import { useGraphStore } from './store';
+import { categoryColour } from './palette';
 
 function splitPath(filePath: string): { dir: string; name: string } {
   const lastSlash = filePath.lastIndexOf('/');
@@ -12,34 +13,36 @@ function splitPath(filePath: string): { dir: string; name: string } {
   };
 }
 
-function ProjectFileRow({
-  file,
+function DetailFileRow({
+  path,
   badge,
   badgeType,
   hover,
   onSelect,
   onHover,
+  onLeave,
   onOpen,
 }: {
-  file: SummaryFile;
-  badge: string;
-  badgeType: 'in' | 'out';
-  hover: string | null;
+  id: string;
+  path: string;
+  badge?: React.ReactNode;
+  badgeType?: 'in' | 'out' | 'tag';
+  hover: boolean;
   onSelect: () => void;
-  onHover: (id: string | null) => void;
+  onHover: () => void;
+  onLeave: () => void;
   onOpen: () => void;
 }) {
-  const { dir, name } = splitPath(file.path);
-  const isHovered = hover === file.id;
+  const { dir, name } = splitPath(path);
 
   return (
     <div
-      className={`detail-pane__row ${isHovered ? 'detail-pane__row--hovered' : ''}`}
-      onMouseEnter={() => onHover(file.id)}
-      onMouseLeave={() => onHover(null)}
+      className={`detail-pane__row ${hover ? 'detail-pane__row--hovered' : ''}`}
+      onMouseEnter={onHover}
+      onMouseLeave={onLeave}
       onClick={onSelect}
       onDoubleClick={onOpen}
-      title={file.path}
+      title={path}
       role="button"
       tabIndex={0}
       onKeyDown={(e) => {
@@ -62,9 +65,13 @@ function ProjectFileRow({
         >
           ↗
         </button>
-        <span className={`detail-pane__row-badge detail-pane__row-badge--${badgeType}`}>
-          {badge}
-        </span>
+        {badge ? (
+          <span
+            className={`detail-pane__row-badge detail-pane__row-badge--${badgeType ?? 'tag'}`}
+          >
+            {badge}
+          </span>
+        ) : null}
       </div>
     </div>
   );
@@ -75,6 +82,7 @@ export function DetailPane() {
   const foldedGraph = useGraphStore((s) => s.foldedGraph);
   const selection = useGraphStore((s) => s.selection);
   const hover = useGraphStore((s) => s.hover);
+  const categories = useGraphStore((s) => s.categories);
   const activeTab = useGraphStore((s) => s.activeTab);
   const setActiveTab = useGraphStore((s) => s.setActiveTab);
   const selectFile = useGraphStore((s) => s.selectFile);
@@ -85,144 +93,256 @@ export function DetailPane() {
   const selectedFolder = foldedGraph?.nodes.find((node) => node.id === selection);
   const summary = repoSummary(result);
 
-  const FileLink = ({ id, path }: { id: string; path: string }) => (
-    <span
-      className={`detail-pane__file ${hover === id ? 'detail-pane__file--hovered' : ''}`}
-      onMouseEnter={() => setHover(id)}
-      onMouseLeave={() => setHover(null)}
-    >
-      <button type="button" onClick={() => selectFile(id)}>{path}</button>
-      <button type="button" className="detail-pane__open" title="Open in editor" onClick={() => openFile(path)}>↗</button>
-    </span>
-  );
+  const selectedFileSplit = selectedFile ? splitPath(selectedFile.path) : null;
+  const fileType = selectedFile ? getFileType(selectedFile.path) : null;
+  const catIndex = fileType ? categories.findIndex((c) => c.category === fileType) : -1;
+  const swatchColor = catIndex >= 0 ? categoryColour(catIndex) : '#8c8c8c';
 
   return (
     <aside className="detail-pane">
-      <div className="detail-pane__tabs">
-        <button type="button" className={activeTab === 'structure' ? 'detail-pane__tab--active' : ''} onClick={() => setActiveTab('structure')}>Structure</button>
-        <button type="button" className={activeTab === 'explanation' ? 'detail-pane__tab--active' : ''} onClick={() => setActiveTab('explanation')}>Explanation</button>
-      </div>
-      {activeTab === 'explanation' ? <p className="detail-pane__empty">Explanations arrive in a later version.</p> : selectedFile ? (
-        <div className="detail-pane__content">
-          <h3 title={selectedFile.path}><FileLink id={selectedFile.id} path={selectedFile.path} /></h3>
-          <p>{getFileType(selectedFile.path)}{selectedFile.category ? ` (${selectedFile.category})` : ''} · {selectedFile.lines} lines</p>
-          <h4>Depends on {selectedFile.dependencies.length}</h4>
-          {selectedFile.dependencies.map((item) => <div key={`${item.id}-${item.kind}`}><FileLink {...item} /> <small>{item.kind}</small></div>)}
-          <h4>Depended on by {selectedFile.dependents.length}</h4>
-          {selectedFile.dependents.map((item) => <div key={`${item.id}-${item.kind}`}><FileLink {...item} /> <small>{item.kind}</small></div>)}
-        </div>
+      {selectedFile && selectedFileSplit ? (
+        <>
+          <div className="detail-pane__file-header">
+            <span className="detail-pane__file-label">file</span>
+            <h3 className="detail-pane__file-title" title={selectedFile.path}>
+              <span className="detail-pane__file-title-dir">{selectedFileSplit.dir}</span>
+              <span className="detail-pane__file-title-name">{selectedFileSplit.name}</span>
+              <button
+                type="button"
+                className="detail-pane__row-open"
+                title="Open in editor"
+                onClick={() => openFile(selectedFile.path)}
+              >
+                ↗
+              </button>
+            </h3>
+          </div>
+          <div className="detail-pane__tabs">
+            <button type="button" className={activeTab === 'structure' ? 'detail-pane__tab--active' : ''} onClick={() => setActiveTab('structure')}>Structure</button>
+            <button type="button" className={activeTab === 'explanation' ? 'detail-pane__tab--active' : ''} onClick={() => setActiveTab('explanation')}>Explanation</button>
+          </div>
+          {activeTab === 'explanation' ? (
+            <p className="detail-pane__empty">Explanations arrive in a later version.</p>
+          ) : (
+            <div className="detail-pane__content">
+              <div className="detail-pane__meta-table">
+                <span className="detail-pane__meta-label">Kind</span>
+                <span className="detail-pane__meta-value detail-pane__meta-kind">
+                  <span className="detail-pane__swatch" style={{ backgroundColor: swatchColor }} />
+                  <span>{fileType}{selectedFile.category ? ` (${selectedFile.category})` : ''}</span>
+                </span>
+
+                <span className="detail-pane__meta-label">Folder</span>
+                <span className="detail-pane__meta-value detail-pane__meta-folder" title={selectedFile.folder || selectedFileSplit.dir}>
+                  {selectedFile.folder || selectedFileSplit.dir.replace(/\/+$/, '') || '.'}
+                </span>
+
+                <span className="detail-pane__meta-label">Length</span>
+                <span className="detail-pane__meta-value">{selectedFile.lines} lines</span>
+
+                <span className="detail-pane__meta-label">Depends on</span>
+                <span className="detail-pane__meta-value">
+                  <span className="detail-pane__row-badge--out">{selectedFile.dependencies.length}</span> files
+                </span>
+
+                <span className="detail-pane__meta-label">Depended on by</span>
+                <span className="detail-pane__meta-value">
+                  <span className="detail-pane__row-badge--in">{selectedFile.dependents.length}</span> files
+                </span>
+              </div>
+
+              <div className="detail-pane__section">
+                <div className="detail-pane__section-heading">
+                  <span className="detail-pane__section-title">
+                    <strong>Imports</strong>
+                  </span>
+                  <span className="detail-pane__row-badge detail-pane__row-badge--out">
+                    {selectedFile.dependencies.length}→
+                  </span>
+                </div>
+                <div className="detail-pane__rows-list">
+                  {selectedFile.dependencies.map((item) => (
+                    <DetailFileRow
+                      key={`${item.id}-${item.kind}`}
+                      id={item.id}
+                      path={item.path}
+                      badge={item.typeOnly ? 'type' : item.kind !== 'import' ? item.kind : undefined}
+                      badgeType="tag"
+                      hover={hover === item.id}
+                      onSelect={() => selectFile(item.id)}
+                      onHover={() => setHover(item.id)}
+                      onLeave={() => setHover(null)}
+                      onOpen={() => openFile(item.path)}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <div className="detail-pane__section">
+                <div className="detail-pane__section-heading">
+                  <span className="detail-pane__section-title">
+                    <strong>Imported by</strong>
+                  </span>
+                  <span className="detail-pane__row-badge detail-pane__row-badge--in">
+                    ←{selectedFile.dependents.length}
+                  </span>
+                </div>
+                <div className="detail-pane__rows-list">
+                  {selectedFile.dependents.map((item) => (
+                    <DetailFileRow
+                      key={`${item.id}-${item.kind}`}
+                      id={item.id}
+                      path={item.path}
+                      badge={item.typeOnly ? 'type' : item.kind !== 'import' ? item.kind : undefined}
+                      badgeType="tag"
+                      hover={hover === item.id}
+                      onSelect={() => selectFile(item.id)}
+                      onHover={() => setHover(item.id)}
+                      onLeave={() => setHover(null)}
+                      onOpen={() => openFile(item.path)}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+        </>
       ) : selectedFolder ? (
-        <div className="detail-pane__content">
-          <h3>{selectedFolder.label}</h3>
-          <p>{selectedFolder.fileCount} files</p>
-          {folderDetail(selectedFolder, result).categories.map((item) => <p key={item.category}>{item.category}: {item.count}</p>)}
-        </div>
+        <>
+          <div className="detail-pane__tabs">
+            <button type="button" className={activeTab === 'structure' ? 'detail-pane__tab--active' : ''} onClick={() => setActiveTab('structure')}>Structure</button>
+            <button type="button" className={activeTab === 'explanation' ? 'detail-pane__tab--active' : ''} onClick={() => setActiveTab('explanation')}>Explanation</button>
+          </div>
+          {activeTab === 'explanation' ? (
+            <p className="detail-pane__empty">Explanations arrive in a later version.</p>
+          ) : (
+            <div className="detail-pane__content">
+              <h3>{selectedFolder.label}</h3>
+              <p>{selectedFolder.fileCount} files</p>
+              {folderDetail(selectedFolder, result).categories.map((item) => <p key={item.category}>{item.category}: {item.count}</p>)}
+            </div>
+          )}
+        </>
       ) : (
-        <div className="detail-pane__content detail-pane__overview">
-          <div className="detail-pane__project-header">
-            <h3 className="detail-pane__project-title">{summary.name}</h3>
-            <div className="detail-pane__framework-line">
-              <span className="detail-pane__text-dim">Framework </span>
-              <span className="detail-pane__framework-badge">
-                {summary.framework === 'none' ? 'none detected' : summary.framework}
-              </span>
-            </div>
+        <>
+          <div className="detail-pane__tabs">
+            <button type="button" className={activeTab === 'structure' ? 'detail-pane__tab--active' : ''} onClick={() => setActiveTab('structure')}>Structure</button>
+            <button type="button" className={activeTab === 'explanation' ? 'detail-pane__tab--active' : ''} onClick={() => setActiveTab('explanation')}>Explanation</button>
           </div>
-
-          <div className="detail-pane__stats-card">
-            <div className="detail-pane__stat-column">
-              <span className="detail-pane__stat-title">Files</span>
-              <span className="detail-pane__stat-figure">{summary.fileCount}</span>
-              <span className="detail-pane__stat-annotation">{summary.skippedCount} skipped</span>
-            </div>
-            <div className="detail-pane__stat-column">
-              <span className="detail-pane__stat-title">Imports</span>
-              <span className="detail-pane__stat-figure">{summary.importCount}</span>
-              <span className="detail-pane__stat-annotation">{summary.unresolvedCount} unresolved</span>
-            </div>
-            <div className="detail-pane__stat-column">
-              <span className="detail-pane__stat-title">Routes</span>
-              <span className="detail-pane__stat-figure">
-                {summary.framework === 'none' || summary.routeCount === 0 ? '—' : summary.routeCount}
-              </span>
-              <span className="detail-pane__stat-annotation">
-                {summary.framework === 'none' ? 'no adapter' : `${summary.routeCount} routes`}
-              </span>
-            </div>
-          </div>
-
-          <div className="detail-pane__section">
-            <div className="detail-pane__section-heading">
-              <span className="detail-pane__section-title">
-                <strong>Most depended on</strong>
-                <span className="detail-pane__section-tag">by files importing it</span>
-              </span>
-              <span className="detail-pane__section-total">{summary.totalDependedOnCount}</span>
-            </div>
-            <div className="detail-pane__rows-list">
-              {summary.dependedOn.map((file) => (
-                <ProjectFileRow
-                  key={file.id}
-                  file={file}
-                  badge={`←${file.fanIn}`}
-                  badgeType="in"
-                  hover={hover}
-                  onSelect={() => selectFile(file.id)}
-                  onHover={setHover}
-                  onOpen={() => openFile(file.path)}
-                />
-              ))}
-            </div>
-            {summary.totalDependedOnCount > summary.dependedOn.length && (
-              <div className="detail-pane__more-count">
-                {summary.totalDependedOnCount - summary.dependedOn.length} more not listed
+          {activeTab === 'explanation' ? (
+            <p className="detail-pane__empty">Explanations arrive in a later version.</p>
+          ) : (
+            <div className="detail-pane__content detail-pane__overview">
+              <div className="detail-pane__project-header">
+                <h3 className="detail-pane__project-title">{summary.name}</h3>
+                <div className="detail-pane__framework-line">
+                  <span className="detail-pane__text-dim">Framework </span>
+                  <span className="detail-pane__framework-badge">
+                    {summary.framework === 'none' ? 'none detected' : summary.framework}
+                  </span>
+                </div>
               </div>
-            )}
-          </div>
 
-          <div className="detail-pane__section">
-            <div className="detail-pane__section-heading">
-              <span className="detail-pane__section-title">
-                <strong>Imported by nothing</strong>
-                <span className="detail-pane__section-tag">where reading starts</span>
-              </span>
-              <span className="detail-pane__section-total">{summary.totalImportedByNothingCount}</span>
-            </div>
-            <div className="detail-pane__rows-list">
-              {summary.importedByNothing.map((file) => (
-                <ProjectFileRow
-                  key={file.id}
-                  file={file}
-                  badge={`${file.fanOut}→`}
-                  badgeType="out"
-                  hover={hover}
-                  onSelect={() => selectFile(file.id)}
-                  onHover={setHover}
-                  onOpen={() => openFile(file.path)}
-                />
-              ))}
-            </div>
-            {summary.totalImportedByNothingCount > summary.importedByNothing.length && (
-              <div className="detail-pane__more-count">
-                {summary.totalImportedByNothingCount - summary.importedByNothing.length} more not listed
+              <div className="detail-pane__stats-card">
+                <div className="detail-pane__stat-column">
+                  <span className="detail-pane__stat-title">Files</span>
+                  <span className="detail-pane__stat-figure">{summary.fileCount}</span>
+                  <span className="detail-pane__stat-annotation">{summary.skippedCount} skipped</span>
+                </div>
+                <div className="detail-pane__stat-column">
+                  <span className="detail-pane__stat-title">Imports</span>
+                  <span className="detail-pane__stat-figure">{summary.importCount}</span>
+                  <span className="detail-pane__stat-annotation">{summary.unresolvedCount} unresolved</span>
+                </div>
+                <div className="detail-pane__stat-column">
+                  <span className="detail-pane__stat-title">Routes</span>
+                  <span className="detail-pane__stat-figure">
+                    {summary.framework === 'none' || summary.routeCount === 0 ? '—' : summary.routeCount}
+                  </span>
+                  <span className="detail-pane__stat-annotation">
+                    {summary.framework === 'none' ? 'no adapter' : `${summary.routeCount} routes`}
+                  </span>
+                </div>
               </div>
-            )}
-          </div>
 
-          <div className="detail-pane__section detail-pane__section--unidentified">
-            <div className="detail-pane__section-heading">
-              <span className="detail-pane__unidentified-heading">Unidentified by convention</span>
-              <span className="detail-pane__section-total">{summary.unidentifiedCount}</span>
+              <div className="detail-pane__section">
+                <div className="detail-pane__section-heading">
+                  <span className="detail-pane__section-title">
+                    <strong>Most depended on</strong>
+                    <span className="detail-pane__section-tag">by files importing it</span>
+                  </span>
+                  <span className="detail-pane__section-total">{summary.totalDependedOnCount}</span>
+                </div>
+                <div className="detail-pane__rows-list">
+                  {summary.dependedOn.map((file) => (
+                    <DetailFileRow
+                      key={file.id}
+                      id={file.id}
+                      path={file.path}
+                      badge={`←${file.fanIn}`}
+                      badgeType="in"
+                      hover={hover === file.id}
+                      onSelect={() => selectFile(file.id)}
+                      onHover={() => setHover(file.id)}
+                      onLeave={() => setHover(null)}
+                      onOpen={() => openFile(file.path)}
+                    />
+                  ))}
+                </div>
+                {summary.totalDependedOnCount > summary.dependedOn.length && (
+                  <div className="detail-pane__more-count">
+                    {summary.totalDependedOnCount - summary.dependedOn.length} more not listed
+                  </div>
+                )}
+              </div>
+
+              <div className="detail-pane__section">
+                <div className="detail-pane__section-heading">
+                  <span className="detail-pane__section-title">
+                    <strong>Imported by nothing</strong>
+                    <span className="detail-pane__section-tag">where reading starts</span>
+                  </span>
+                  <span className="detail-pane__section-total">{summary.totalImportedByNothingCount}</span>
+                </div>
+                <div className="detail-pane__rows-list">
+                  {summary.importedByNothing.map((file) => (
+                    <DetailFileRow
+                      key={file.id}
+                      id={file.id}
+                      path={file.path}
+                      badge={`${file.fanOut}→`}
+                      badgeType="out"
+                      hover={hover === file.id}
+                      onSelect={() => selectFile(file.id)}
+                      onHover={() => setHover(file.id)}
+                      onLeave={() => setHover(null)}
+                      onOpen={() => openFile(file.path)}
+                    />
+                  ))}
+                </div>
+                {summary.totalImportedByNothingCount > summary.importedByNothing.length && (
+                  <div className="detail-pane__more-count">
+                    {summary.totalImportedByNothingCount - summary.importedByNothing.length} more not listed
+                  </div>
+                )}
+              </div>
+
+              <div className="detail-pane__section detail-pane__section--unidentified">
+                <div className="detail-pane__section-heading">
+                  <span className="detail-pane__unidentified-heading">Unidentified by convention</span>
+                  <span className="detail-pane__section-total">{summary.unidentifiedCount}</span>
+                </div>
+                <p className="detail-pane__unidentified-info">
+                  {summary.framework === 'none'
+                    ? 'No framework adapter applied, so no file was matched to a role.'
+                    : summary.unidentifiedCount === 0
+                    ? 'All files matched to a framework role.'
+                    : `${summary.unidentifiedCount} files could not be matched to a role.`}
+                </p>
+              </div>
             </div>
-            <p className="detail-pane__unidentified-info">
-              {summary.framework === 'none'
-                ? 'No framework adapter applied, so no file was matched to a role.'
-                : summary.unidentifiedCount === 0
-                ? 'All files matched to a framework role.'
-                : `${summary.unidentifiedCount} files could not be matched to a role.`}
-            </p>
-          </div>
-        </div>
+          )}
+        </>
       )}
     </aside>
   );
