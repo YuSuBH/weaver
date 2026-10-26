@@ -81,8 +81,10 @@ async function openFile(root: string, relativePath: string): Promise<void> {
 }
 
 function showPanel(context: vscode.ExtensionContext, result: AnalysisResult): void {
+  currentResult = result;
   if (panel) {
     panel.reveal(vscode.ViewColumn.Active);
+    panel.webview.html = webviewHtml(context, panel.webview);
   } else {
     const webviewRoot = vscode.Uri.file(path.join(context.extensionPath, 'dist', 'webview'));
     panel = vscode.window.createWebviewPanel('depgraph', 'Dependency Graph', vscode.ViewColumn.Active, {
@@ -107,9 +109,6 @@ function showPanel(context: vscode.ExtensionContext, result: AnalysisResult): vo
     );
     panel.webview.html = webviewHtml(context, panel.webview);
   }
-  currentResult = result;
-  void panel.webview.postMessage({ type: 'progress', message: 'Rendering dependency graph', increment: 1 });
-  void panel.webview.postMessage({ type: 'init', result });
 }
 
 async function analyzeAndShow(context: vscode.ExtensionContext, contextUri?: vscode.Uri): Promise<void> {

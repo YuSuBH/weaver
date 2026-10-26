@@ -6,5 +6,6 @@ import type { AnalysisResult } from '@depgraph/core';
  */
 export interface DataSource {
   getResult(): Promise<AnalysisResult>;
+  onResult?(listener: (result: AnalysisResult) => void): () => void;
   openFile?(path: string): void;
 }

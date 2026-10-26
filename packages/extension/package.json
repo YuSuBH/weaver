@@ -30,7 +30,7 @@
       "explorer/context": [
         {
           "command": "depgraph.showHere",
-          "when": "resourceLangId == ''",
+          "when": "explorerResourceIsFolder",
           "group": "navigation"
         }
       ]

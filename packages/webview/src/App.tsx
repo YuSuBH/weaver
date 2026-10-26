@@ -17,6 +17,10 @@ export function App({ dataSource }: AppProps) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    const unsubscribe = dataSource.onResult?.((result) => {
+      setResult(result);
+      setError(null);
+    });
     dataSource
       .getResult()
       .then((result) => {
@@ -25,6 +29,7 @@ export function App({ dataSource }: AppProps) {
       .catch((err: unknown) => {
         setError(err instanceof Error ? err.message : String(err));
       });
+    return unsubscribe;
   }, [dataSource, setResult]);
 
   if (error) {
