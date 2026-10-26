@@ -1,20 +1,50 @@
 {
   "name": "@depgraph/extension",
   "version": "0.1.0",
-  "type": "module",
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+  "type": "commonjs",
+  "main": "./dist/extension.js",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "depgraph.show",
+        "title": "Dependency Graph: Show"
+      },
+      {
+        "command": "depgraph.refresh",
+        "title": "Dependency Graph: Refresh"
+      },
+      {
+        "command": "depgraph.showHere",
+        "title": "Show Dependency Graph Here"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "depgraph.showHere",
+          "when": "resourceLangId == ''",
+          "group": "navigation"
+        }
+      ]
     }
   },
   "scripts": {
-    "build": "tsc",
+    "build": "esbuild src/index.ts --bundle --platform=node --format=cjs --external:vscode --outfile=dist/extension.js && node scripts/copy-webview.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@depgraph/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "esbuild": "^0.25.0"
   }
 }
