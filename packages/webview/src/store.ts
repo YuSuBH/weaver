@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import type { AnalysisResult } from '@depgraph/core';
-import { foldDirectories, deriveCategories } from '@depgraph/core';
+import { foldDirectories, deriveCategories, deriveFileTypeCategories } from '@depgraph/core';
 import type { FoldedGraph } from '@depgraph/core';
 
 export interface CategoryInfo {
@@ -93,7 +93,7 @@ export const useGraphStore = create<GraphStore>((set, get) => ({
   setResult: (result: AnalysisResult) => {
     const expanded = get().expanded;
     const foldedGraph = deriveFoldedGraph(result, expanded);
-    const categories = deriveCategories(result);
+    const categories = deriveFileTypeCategories(result);
     set({ result, foldedGraph, categories });
   },
 

@@ -25,4 +25,22 @@ describe('detail pane store state', () => {
     store.selectFile('b');
     expect(useGraphStore.getState().activeTab).toBe('explanation');
   });
+
+  it('classifies categories by file type', () => {
+    const store = useGraphStore.getState();
+    store.setResult({
+      ...result,
+      files: [
+        { id: 'a', path: 'src/a.ts', folder: 'src', category: null, lines: 1, hash: 'a', fanIn: 0, fanOut: 0, reachedByFramework: false },
+        { id: 'b', path: 'src/b.ts', folder: 'src', category: null, lines: 1, hash: 'b', fanIn: 0, fanOut: 0, reachedByFramework: false },
+        { id: 'c', path: 'src/c.tsx', folder: 'src', category: null, lines: 1, hash: 'c', fanIn: 0, fanOut: 0, reachedByFramework: false },
+        { id: 'd', path: 'src/d.js', folder: 'src', category: null, lines: 1, hash: 'd', fanIn: 0, fanOut: 0, reachedByFramework: false },
+      ],
+    });
+    expect(useGraphStore.getState().categories).toEqual([
+      { category: '.ts', count: 2 },
+      { category: '.js', count: 1 },
+      { category: '.tsx', count: 1 },
+    ]);
+  });
 });

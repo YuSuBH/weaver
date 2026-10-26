@@ -24,6 +24,7 @@ import { computeActiveElements } from './selection';
 import { computeRefitViewport } from './viewport';
 import { categoryColour } from './palette';
 import type { CategoryInfo } from './store';
+import { getFileType } from '@depgraph/core';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -538,7 +539,7 @@ export function Canvas({
       const visibleRows: PanelRowInfo[] = windowInfo.visibleFileIds.map((fid) => {
         const fileObj = filesById.get(fid);
         const name = fileObj ? getFileName(fileObj.path, ln.id) : fid;
-        const category = fileObj?.category ?? null;
+        const category = fileObj ? getFileType(fileObj.path) : null;
         const swatchColor = getCategoryColor(category, categories);
         const metrics = fileFanMetrics.get(fid);
         const fanIn = metrics?.fanIn ?? 0;

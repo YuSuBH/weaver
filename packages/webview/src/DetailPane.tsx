@@ -1,4 +1,4 @@
-import { fileDetail, folderDetail, repoSummary } from '@depgraph/core';
+import { fileDetail, folderDetail, repoSummary, getFileType } from '@depgraph/core';
 import { useGraphStore } from './store';
 
 export function DetailPane() {
@@ -36,7 +36,7 @@ export function DetailPane() {
       {activeTab === 'explanation' ? <p className="detail-pane__empty">Explanations arrive in a later version.</p> : selectedFile ? (
         <div className="detail-pane__content">
           <h3 title={selectedFile.path}><FileLink id={selectedFile.id} path={selectedFile.path} /></h3>
-          <p>{selectedFile.category ?? 'Unclassified'} · {selectedFile.lines} lines</p>
+          <p>{getFileType(selectedFile.path)}{selectedFile.category ? ` (${selectedFile.category})` : ''} · {selectedFile.lines} lines</p>
           <h4>Depends on {selectedFile.dependencies.length}</h4>
           {selectedFile.dependencies.map((item) => <div key={`${item.id}-${item.kind}`}><FileLink {...item} /> <small>{item.kind}</small></div>)}
           <h4>Depended on by {selectedFile.dependents.length}</h4>

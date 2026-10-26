@@ -449,6 +449,53 @@ export function deriveCategories(
     });
 }
 
+/**
+ * Extract the file type / extension from a file path.
+ * Handles TypeScript declaration files (.d.ts, .d.mts, .d.cts)
+ * as distinct file types, and returns the lowercase extension (e.g. '.ts', '.tsx').
+ */
+export function getFileType(filePath: string): string {
+  const normalized = filePath.replace(/\\/g, '/');
+  const baseName = normalized.slice(normalized.lastIndexOf('/') + 1);
+
+  if (baseName.endsWith('.d.ts')) return '.d.ts';
+  if (baseName.endsWith('.d.mts')) return '.d.mts';
+  if (baseName.endsWith('.d.cts')) return '.d.cts';
+
+  const dotIdx = baseName.lastIndexOf('.');
+  if (dotIdx > 0) {
+    return baseName.slice(dotIdx).toLowerCase();
+  }
+  if (dotIdx === 0) {
+    return baseName.toLowerCase();
+  }
+  return 'other';
+}
+
+/**
+ * Derive a file type summary for categories (e.g. left rail and swatches).
+ * Groups files by extension (.ts, .tsx, .js, .jsx, etc.), sorted by
+ * count descending then name ascending.
+ */
+export function deriveFileTypeCategories(
+  result: AnalysisResult,
+): { category: string; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const file of result.files) {
+    const ext = getFileType(file.path);
+    counts.set(ext, (counts.get(ext) ?? 0) + 1);
+  }
+
+  return [...counts.entries()]
+    .map(([category, count]) => ({ category, count }))
+    .sort((a, b) => {
+      const byCount = b.count - a.count;
+      if (byCount !== 0) return byCount;
+      return a.category.localeCompare(b.category);
+    });
+}
+
+
 // ---------------------------------------------------------------------------
 // Visual helpers
 // ---------------------------------------------------------------------------

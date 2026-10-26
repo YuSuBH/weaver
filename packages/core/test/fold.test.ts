@@ -22,6 +22,8 @@ import { fileURLToPath } from 'node:url';
 import {
   foldDirectories,
   deriveCategories,
+  deriveFileTypeCategories,
+  getFileType,
   nodeHeight,
   measureLabelWidth,
   type FoldedGraph,
@@ -570,6 +572,62 @@ describe('deriveCategories', () => {
     const cats = deriveCategories(result);
     expect(cats.length).toBeGreaterThan(0);
     console.log('big-repo categories:', cats);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Tests: getFileType & deriveFileTypeCategories
+// ---------------------------------------------------------------------------
+
+describe('getFileType', () => {
+  it('extracts standard extensions', () => {
+    expect(getFileType('src/index.ts')).toBe('.ts');
+    expect(getFileType('src/components/App.tsx')).toBe('.tsx');
+    expect(getFileType('src/utils.js')).toBe('.js');
+    expect(getFileType('src/Button.jsx')).toBe('.jsx');
+    expect(getFileType('scripts/build.mjs')).toBe('.mjs');
+    expect(getFileType('config/index.cjs')).toBe('.cjs');
+    expect(getFileType('src/index.mts')).toBe('.mts');
+    expect(getFileType('src/index.cts')).toBe('.cts');
+  });
+
+  it('handles declaration files as distinct types', () => {
+    expect(getFileType('src/types.d.ts')).toBe('.d.ts');
+    expect(getFileType('src/types.d.mts')).toBe('.d.mts');
+    expect(getFileType('src/types.d.cts')).toBe('.d.cts');
+  });
+
+  it('falls back to other for files with no extension', () => {
+    expect(getFileType('Dockerfile')).toBe('other');
+  });
+});
+
+describe('deriveFileTypeCategories', () => {
+  it('groups files by extension and sorts descending by count', () => {
+    const result = parseAnalysisResult({
+      schemaVersion: 1,
+      root: '/test',
+      framework: 'none',
+      files: [
+        { id: '1', path: 'src/a.ts', folder: 'src', category: null, lines: 1, hash: '1', fanIn: 0, fanOut: 0, reachedByFramework: false },
+        { id: '2', path: 'src/b.ts', folder: 'src', category: null, lines: 1, hash: '2', fanIn: 0, fanOut: 0, reachedByFramework: false },
+        { id: '3', path: 'src/c.ts', folder: 'src', category: null, lines: 1, hash: '3', fanIn: 0, fanOut: 0, reachedByFramework: false },
+        { id: '4', path: 'src/d.tsx', folder: 'src', category: null, lines: 1, hash: '4', fanIn: 0, fanOut: 0, reachedByFramework: false },
+        { id: '5', path: 'src/e.tsx', folder: 'src', category: null, lines: 1, hash: '5', fanIn: 0, fanOut: 0, reachedByFramework: false },
+        { id: '6', path: 'src/f.js', folder: 'src', category: null, lines: 1, hash: '6', fanIn: 0, fanOut: 0, reachedByFramework: false },
+      ],
+      edges: [],
+      coverage: { resolvedInternal: 0, external: 0, excluded: 0, unresolved: 0, reexports: { found: 0, resolved: 0 }, failures: [] },
+      stats: { found: 6, parsed: 6, skipped: 0 },
+      skipped: [],
+    });
+
+    const fileTypes = deriveFileTypeCategories(result);
+    expect(fileTypes).toEqual([
+      { category: '.ts', count: 3 },
+      { category: '.tsx', count: 2 },
+      { category: '.js', count: 1 },
+    ]);
   });
 });
 
