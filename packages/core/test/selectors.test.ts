@@ -39,6 +39,16 @@ describe('detail selectors', () => {
       'src/lib.ts', 'src/index.ts', 'src/main.ts', 'src/unused.ts', 'test/fixture.ts',
     ]);
     expect(summary.unimported.map((file) => file.path)).toEqual(['src/unused.ts']);
+    expect(summary.skippedCount).toBe(0);
+    expect(summary.unresolvedCount).toBe(0);
+    expect(summary.totalDependedOnCount).toBe(1);
+    expect(summary.dependedOn.map((file) => file.path)).toEqual(['src/lib.ts']);
+    expect(summary.dependedOn[0].fanIn).toBe(1);
+    expect(summary.totalImportedByNothingCount).toBe(4);
+    expect(summary.importedByNothing.map((file) => file.path)).toEqual([
+      'src/index.ts', 'src/main.ts', 'src/unused.ts', 'test/fixture.ts',
+    ]);
+    expect(summary.importedByNothing[0].fanOut).toBe(2);
   });
 
   it('returns complete file relations with headings matching list lengths', () => {

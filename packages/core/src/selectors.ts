@@ -5,16 +5,23 @@ export interface SummaryFile {
   id: string;
   path: string;
   fanIn: number;
+  fanOut: number;
 }
 
 export interface RepoSummary {
   name: string;
   framework: string;
   fileCount: number;
+  skippedCount: number;
   importCount: number;
+  unresolvedCount: number;
   routeCount: number;
   mostDependedOn: SummaryFile[];
+  totalDependedOnCount: number;
+  dependedOn: SummaryFile[];
   unimported: SummaryFile[];
+  importedByNothing: SummaryFile[];
+  totalImportedByNothingCount: number;
   unidentifiedCount: number;
 }
 
@@ -48,7 +55,7 @@ function sortedByPath<T extends { path: string }>(items: T[]): T[] {
 }
 
 function summaryFile(file: FileNode): SummaryFile {
-  return { id: file.id, path: file.path, fanIn: file.fanIn };
+  return { id: file.id, path: file.path, fanIn: file.fanIn, fanOut: file.fanOut };
 }
 
 function isEntryLike(file: FileNode): boolean {
@@ -73,16 +80,33 @@ export function repoSummary(result: AnalysisResult): RepoSummary {
     )
     .map(summaryFile);
 
+  const dependedOnAll = sortedByPath(result.files)
+    .filter((file) => file.fanIn > 0)
+    .sort((a, b) => b.fanIn - a.fanIn || a.path.localeCompare(b.path));
+
+  const zeroFanInAll = sortedByPath(result.files)
+    .filter((file) => file.fanIn === 0)
+    .sort((a, b) => b.fanOut - a.fanOut || a.path.localeCompare(b.path));
+
+  const normalizedRoot = result.root.replace(/\\/g, '/').replace(/\/+$/, '');
+  const name = normalizedRoot.slice(normalizedRoot.lastIndexOf('/') + 1) || normalizedRoot;
+
   return {
-    name: result.root.replace(/\/+$/, '').slice(result.root.replace(/\/+$/, '').lastIndexOf('/') + 1) || result.root,
+    name,
     framework: result.framework,
     fileCount: result.files.length,
+    skippedCount: result.stats?.skipped ?? result.skipped?.length ?? 0,
     importCount: result.edges.length,
+    unresolvedCount: result.coverage?.unresolved ?? 0,
     routeCount: result.framework === 'none'
       ? 0
       : result.files.filter((file) => file.category === 'route').length,
     mostDependedOn: ranked,
+    totalDependedOnCount: dependedOnAll.length,
+    dependedOn: dependedOnAll.slice(0, 10).map(summaryFile),
     unimported,
+    importedByNothing: zeroFanInAll.slice(0, 10).map(summaryFile),
+    totalImportedByNothingCount: zeroFanInAll.length,
     unidentifiedCount: result.files.filter((file) => file.category === null).length,
   };
 }
