@@ -61,6 +61,7 @@ interface FoldedNodeData extends Record<string, unknown> {
   isSelected: boolean;
   onExpand: (id: string) => void;
   onSelect: (id: string) => void;
+  onHover: (id: string | null) => void;
 }
 
 function FoldedNodeComponent({ data }: NodeProps<Node<FoldedNodeData>>) {
@@ -76,6 +77,8 @@ function FoldedNodeComponent({ data }: NodeProps<Node<FoldedNodeData>>) {
   return (
     <div
       onClick={handleClick}
+      onMouseEnter={() => data.onHover(data.id)}
+      onMouseLeave={() => data.onHover(null)}
       className={`folded-node nodrag nopan ${data.isSelected ? 'folded-node--selected' : ''}`}
       style={{
         width: '100%',
@@ -145,6 +148,7 @@ interface PanelNodeData extends Record<string, unknown> {
   isBottomOverflowSelected: boolean;
   onCollapse: (id: string) => void;
   onSelect: (id: string) => void;
+  onHover: (id: string | null) => void;
   onScrollOffsetChange?: (id: string, offset: number) => void;
   currentScrollOffset?: number;
   maxScrollOffset?: number;
@@ -258,6 +262,8 @@ function PanelNodeComponent({ data }: NodeProps<Node<PanelNodeData>>) {
               e.stopPropagation();
               data.onSelect(row.id);
             }}
+            onMouseEnter={() => data.onHover(row.id)}
+            onMouseLeave={() => data.onHover(null)}
           >
             <Handle
               type="target"
@@ -397,11 +403,13 @@ export interface CanvasProps {
   files: FileNode[];
   rawEdges: RawEdge[];
   selection: string | null;
+  hover: string | null;
   categories: CategoryInfo[];
   layoutEngine: LayoutEngine;
   scrollOffsets?: Record<string, number>;
   onScrollOffsetChange?: (nodeId: string, offset: number) => void;
   onSelect: (id: string | null) => void;
+  onHover: (id: string | null) => void;
   onToggleExpand: (id: string) => void;
   onExpand?: (id: string) => void;
   onCollapse?: (id: string) => void;
@@ -413,11 +421,13 @@ export function Canvas({
   files,
   rawEdges,
   selection,
+  hover,
   categories,
   layoutEngine,
   scrollOffsets: propScrollOffsets,
   onScrollOffsetChange: propOnScrollOffsetChange,
   onSelect,
+  onHover,
   onToggleExpand,
   onExpand,
   onCollapse,
@@ -467,8 +477,8 @@ export function Canvas({
 
   // 1-hop selection neighbourhood
   const activeElements = useMemo(() => {
-    return computeActiveElements(selection, derivedEdges);
-  }, [selection, derivedEdges]);
+    return computeActiveElements(hover ?? selection, derivedEdges);
+  }, [hover, selection, derivedEdges]);
 
   // Files map for fast lookup
   const filesById = useMemo(() => {
@@ -509,6 +519,7 @@ export function Canvas({
             isSelected: isNodeSelected,
             onExpand: handleExpand,
             onSelect,
+            onHover,
           } satisfies FoldedNodeData,
           style: { width: ln.width, height: ln.height },
           draggable: false,
@@ -579,6 +590,7 @@ export function Canvas({
           isBottomOverflowSelected,
           onCollapse: handleCollapse,
           onSelect,
+          onHover,
           onScrollOffsetChange: handleScrollOffsetChange,
           currentScrollOffset,
           maxScrollOffset,
@@ -646,6 +658,8 @@ export function Canvas({
           }
         }}
         onPaneClick={() => onSelect(null)}
+        onNodeMouseEnter={(_event, node) => onHover(node.id)}
+        onNodeMouseLeave={() => onHover(null)}
         nodesDraggable={false}
         nodesConnectable={false}
         elementsSelectable={false}

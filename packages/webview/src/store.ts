@@ -8,7 +8,7 @@ export interface CategoryInfo {
   count: number;
 }
 
-export type ActiveTab = 'files' | 'edges';
+export type ActiveTab = 'structure' | 'explanation';
 
 export interface GraphStore {
   /** Raw analysis result from the data source. */
@@ -49,6 +49,7 @@ export interface GraphStore {
 
   /** Set selection. */
   setSelection: (nodeId: string | null) => void;
+  selectFile: (fileId: string) => void;
 
   /** Set hover. */
   setHover: (nodeId: string | null) => void;
@@ -64,6 +65,8 @@ export interface GraphStore {
 
   /** Set active category. */
   setActiveCategory: (category: string | null) => void;
+  setOpenFile: (handler: ((path: string) => void) | undefined) => void;
+  openFile: (path: string) => void;
 }
 
 function deriveFoldedGraph(
@@ -81,10 +84,11 @@ export const useGraphStore = create<GraphStore>((set, get) => ({
   expanded: new Set<string>(),
   selection: null,
   hover: null,
-  activeTab: 'files',
+  activeTab: 'structure',
   activeCategory: null,
   categories: [],
   scrollOffsets: {},
+  openFile: () => undefined,
 
   setResult: (result: AnalysisResult) => {
     const expanded = get().expanded;
@@ -142,8 +146,26 @@ export const useGraphStore = create<GraphStore>((set, get) => ({
   },
 
   setSelection: (nodeId: string | null) => set({ selection: nodeId }),
+  selectFile: (fileId: string) => {
+    const { result, foldedGraph, expanded } = get();
+    const file = result?.files.find((candidate) => candidate.id === fileId);
+    if (!file) return;
+    const folderNode = foldedGraph?.nodes.find((node) => node.fileIds.includes(fileId));
+    const nextExpanded = new Set(expanded);
+    if (folderNode && !nextExpanded.has(folderNode.id)) {
+      nextExpanded.add(folderNode.id);
+      set({
+        expanded: nextExpanded,
+        foldedGraph: result ? deriveFoldedGraph(result, nextExpanded) : null,
+        selection: fileId,
+      });
+      return;
+    }
+    set({ selection: fileId });
+  },
   setHover: (nodeId: string | null) => set({ hover: nodeId }),
   setActiveTab: (tab: ActiveTab) => set({ activeTab: tab }),
   setActiveCategory: (category: string | null) =>
     set({ activeCategory: category }),
+  setOpenFile: (handler) => set({ openFile: handler ?? (() => undefined) }),
 }));

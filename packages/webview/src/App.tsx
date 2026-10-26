@@ -14,6 +14,8 @@ export interface AppProps {
  */
 export function App({ dataSource }: AppProps) {
   const setResult = useGraphStore((s) => s.setResult);
+  const setOpenFile = useGraphStore((s) => s.setOpenFile);
+  const selectFile = useGraphStore((s) => s.selectFile);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -21,6 +23,12 @@ export function App({ dataSource }: AppProps) {
       setResult(result);
       setError(null);
     });
+    const unsubscribeReveal = dataSource.onRevealFile?.((path) => {
+      const result = useGraphStore.getState().result;
+      const file = result?.files.find((candidate) => candidate.path === path);
+      if (file) selectFile(file.id);
+    });
+    setOpenFile(dataSource.openFile ? (path) => dataSource.openFile?.(path) : undefined);
     dataSource
       .getResult()
       .then((result) => {
@@ -29,8 +37,12 @@ export function App({ dataSource }: AppProps) {
       .catch((err: unknown) => {
         setError(err instanceof Error ? err.message : String(err));
       });
-    return unsubscribe;
-  }, [dataSource, setResult]);
+    return () => {
+      unsubscribe?.();
+      unsubscribeReveal?.();
+      setOpenFile(undefined);
+    };
+  }, [dataSource, selectFile, setOpenFile, setResult]);
 
   if (error) {
     return (

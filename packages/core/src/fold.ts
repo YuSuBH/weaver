@@ -41,6 +41,8 @@ export interface FoldedNode {
   fileIds: string[];
   /** Number of source files in this node. */
   fileCount: number;
+  /** Counts of files by adapter category, including Unclassified. */
+  categories?: { category: string; count: number }[];
   /**
    * Count of external edges entering files inside this node from outside
    * (computed from the deduplicated edge list, excluding intra-node self-edges).
@@ -391,11 +393,20 @@ export function foldDirectories(
   // ── Step 8: assemble FoldedNode list (sorted by folder for determinism) ───
   const nodes: FoldedNode[] = sortedFolders.map((folder) => {
     const fileIds = bestState.get(folder)!;
+    const categories = new Map<string, number>();
+    for (const fileId of fileIds) {
+      const file = result.files.find((candidate) => candidate.id === fileId);
+      const category = file?.category ?? 'Unclassified';
+      categories.set(category, (categories.get(category) ?? 0) + 1);
+    }
     return {
       id: folder,
       folder,
       fileIds,
       fileCount: fileIds.length,
+      categories: [...categories.entries()]
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([category, count]) => ({ category, count })),
       fanIn: fanIn.get(folder) ?? 0,
       fanOut: fanOut.get(folder) ?? 0,
       label: labelMap.get(folder) ?? folder,

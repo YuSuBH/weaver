@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { ReactFlowProvider } from '@xyflow/react';
 import { useGraphStore } from './store';
 import { LeftRail } from './LeftRail';
@@ -16,8 +16,20 @@ export function Shell() {
   const expanded = useGraphStore((s) => s.expanded);
   const result = useGraphStore((s) => s.result);
   const selection = useGraphStore((s) => s.selection);
+  const hover = useGraphStore((s) => s.hover);
   const categories = useGraphStore((s) => s.categories);
   const setSelection = useGraphStore((s) => s.setSelection);
+  const setHover = useGraphStore((s) => s.setHover);
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setSelection(null);
+        setHover(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [setHover, setSelection]);
   const toggleExpanded = useGraphStore((s) => s.toggleExpanded);
   const expandNode = useGraphStore((s) => s.expandNode);
   const collapseNode = useGraphStore((s) => s.collapseNode);
@@ -39,11 +51,13 @@ export function Shell() {
               files={result.files}
               rawEdges={result.edges}
               selection={selection}
+              hover={hover}
               categories={categories}
               layoutEngine={layoutEngine}
               scrollOffsets={scrollOffsets}
               onScrollOffsetChange={setScrollOffset}
               onSelect={setSelection}
+              onHover={setHover}
               onToggleExpand={toggleExpanded}
               onExpand={expandNode}
               onCollapse={collapseNode}

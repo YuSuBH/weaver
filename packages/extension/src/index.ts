@@ -100,6 +100,16 @@ function showPanel(context: vscode.ExtensionContext, result: AnalysisResult): vo
           if (currentResult) {
             await panel?.webview.postMessage({ type: 'init', result: currentResult });
           }
+
+          function revealActiveEditor(): void {
+            if (!panel || !currentRoot || !currentResult) return;
+            const document = vscode.window.activeTextEditor?.document;
+            if (!document) return;
+            const relativePath = path.relative(currentRoot, document.uri.fsPath).split(path.sep).join('/');
+            if (currentResult.files.some((file) => file.path === relativePath)) {
+              void panel.webview.postMessage({ type: 'revealFile', path: relativePath });
+            }
+          }
         } else if (message.type === 'openFile' && currentRoot) {
           await openFile(currentRoot, message.path);
         }
@@ -144,6 +154,7 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand('depgraph.refresh', () =>
       analyzeAndShow(context, currentRoot ? vscode.Uri.file(currentRoot) : undefined),
     ),
+    vscode.window.onDidChangeActiveTextEditor(revealActiveEditor),
   );
 }
 

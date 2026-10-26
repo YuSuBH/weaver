@@ -15,6 +15,7 @@ export class HostSource implements DataSource {
   private readonly vscode: VsCodeApi;
   private result: AnalysisResult | null = null;
   private readonly listeners = new Set<(result: AnalysisResult) => void>();
+  private readonly revealListeners = new Set<(path: string) => void>();
   private readonly resultPromise: Promise<AnalysisResult>;
   private resolveResult!: (result: AnalysisResult) => void;
 
@@ -33,6 +34,8 @@ export class HostSource implements DataSource {
         for (const listener of this.listeners) {
           listener(event.data.result);
         }
+      } else if (event.data.type === 'revealFile') {
+        for (const listener of this.revealListeners) listener(event.data.path);
       }
     });
     this.vscode.postMessage({ type: 'ready' });
@@ -45,6 +48,11 @@ export class HostSource implements DataSource {
   onResult(listener: (result: AnalysisResult) => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
+  }
+
+  onRevealFile(listener: (path: string) => void): () => void {
+    this.revealListeners.add(listener);
+    return () => this.revealListeners.delete(listener);
   }
 
   openFile(path: string): void {

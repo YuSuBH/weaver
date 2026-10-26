@@ -153,6 +153,73 @@ body,
   color: var(--vscode-sideBarTitle-foreground);
 }
 
+.detail-pane__tabs {
+  display: flex;
+  border-bottom: 1px solid var(--vscode-panel-border);
+}
+
+.detail-pane__tabs button,
+.detail-pane__file button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.detail-pane__tabs button {
+  flex: 1;
+  padding: 8px;
+}
+
+.detail-pane__tab--active {
+  border-bottom: 2px solid var(--vscode-focusBorder) !important;
+}
+
+.detail-pane__content {
+  padding: 12px 16px;
+}
+
+.detail-pane__content h3 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detail-pane__content h4 {
+  margin-top: 16px;
+  margin-bottom: 5px;
+}
+
+.detail-pane__file {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  gap: 4px;
+}
+
+.detail-pane__file button:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--vscode-textLink-foreground, #3794ff);
+  text-align: left;
+}
+
+.detail-pane__file--hovered {
+  background: var(--vscode-list-hoverBackground);
+}
+
+.detail-pane__open {
+  opacity: 0.7;
+  padding: 0 3px;
+}
+
+.detail-pane__empty {
+  padding: 20px 16px;
+  opacity: 0.7;
+}
+
 /* --- Error --- */
 
 .app-error {

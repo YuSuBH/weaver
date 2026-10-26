@@ -10,4 +10,8 @@ export class FixtureSource implements DataSource {
   async getResult(): Promise<AnalysisResult> {
     return fixture as AnalysisResult;
   }
+
+  openFile(path: string): void {
+    console.info(`[depgraph] openFile: ${path}`);
+  }
 }

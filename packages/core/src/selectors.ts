@@ -1,0 +1,148 @@
+import type { AnalysisResult, Edge, FileNode } from './contract.js';
+import type { FoldedNode } from './fold.js';
+
+export interface SummaryFile {
+  id: string;
+  path: string;
+  fanIn: number;
+}
+
+export interface RepoSummary {
+  name: string;
+  framework: string;
+  fileCount: number;
+  importCount: number;
+  routeCount: number;
+  mostDependedOn: SummaryFile[];
+  unimported: SummaryFile[];
+  unidentifiedCount: number;
+}
+
+export interface FileReference {
+  id: string;
+  path: string;
+  kind: Edge['kind'];
+}
+
+export interface FileDetail {
+  id: string;
+  path: string;
+  category: string | null;
+  lines: number;
+  fanIn: number;
+  fanOut: number;
+  dependencies: FileReference[];
+  dependents: FileReference[];
+}
+
+export interface FolderDetail {
+  folder: string;
+  fileCount: number;
+  categories: { category: string; count: number }[];
+  fanIn: number;
+  fanOut: number;
+}
+
+function sortedByPath<T extends { path: string }>(items: T[]): T[] {
+  return [...items].sort((a, b) => a.path.localeCompare(b.path));
+}
+
+function summaryFile(file: FileNode): SummaryFile {
+  return { id: file.id, path: file.path, fanIn: file.fanIn };
+}
+
+function isEntryLike(file: FileNode): boolean {
+  const basename = file.path.slice(file.path.lastIndexOf('/') + 1);
+  const name = basename.replace(/\.[^.]+$/, '').toLowerCase();
+  return name === 'index' || name === 'main';
+}
+
+export function repoSummary(result: AnalysisResult): RepoSummary {
+  const ranked = sortedByPath(result.files)
+    .sort((a, b) => b.fanIn - a.fanIn)
+    .slice(0, 10)
+    .map(summaryFile);
+  const unimported = sortedByPath(result.files)
+    .filter((file) =>
+      file.fanIn === 0 &&
+      !file.reachedByFramework &&
+      !isEntryLike(file) &&
+      file.category !== 'config' &&
+      file.category !== 'test' &&
+      file.category !== 'types',
+    )
+    .map(summaryFile);
+
+  return {
+    name: result.root.replace(/\/+$/, '').slice(result.root.replace(/\/+$/, '').lastIndexOf('/') + 1) || result.root,
+    framework: result.framework,
+    fileCount: result.files.length,
+    importCount: result.edges.length,
+    routeCount: result.framework === 'none'
+      ? 0
+      : result.files.filter((file) => file.category === 'route').length,
+    mostDependedOn: ranked,
+    unimported,
+    unidentifiedCount: result.files.filter((file) => file.category === null).length,
+  };
+}
+
+function reference(file: FileNode, edge: Edge): FileReference {
+  return { id: file.id, path: file.path, kind: edge.kind };
+}
+
+export function fileDetail(result: AnalysisResult, fileId: string): FileDetail | null {
+  const file = result.files.find((candidate) => candidate.id === fileId);
+  if (!file) return null;
+  const filesById = new Map(result.files.map((candidate) => [candidate.id, candidate]));
+  const dependencies = result.edges
+    .filter((edge) => edge.from === fileId)
+    .map((edge) => {
+      const target = filesById.get(edge.to);
+      return target ? reference(target, edge) : null;
+    })
+    .filter((item): item is FileReference => item !== null)
+    .sort((a, b) => a.path.localeCompare(b.path) || a.kind.localeCompare(b.kind));
+  const dependents = result.edges
+    .filter((edge) => edge.to === fileId)
+    .map((edge) => {
+      const source = filesById.get(edge.from);
+      return source ? reference(source, edge) : null;
+    })
+    .filter((item): item is FileReference => item !== null)
+    .sort((a, b) => a.path.localeCompare(b.path) || a.kind.localeCompare(b.kind));
+
+  return {
+    id: file.id,
+    path: file.path,
+    category: file.category,
+    lines: file.lines,
+    fanIn: file.fanIn,
+    fanOut: file.fanOut,
+    dependencies,
+    dependents,
+  };
+}
+
+export function folderDetail(node: FoldedNode, result?: AnalysisResult): FolderDetail {
+  const files = result
+    ? result.files.filter((file) => node.fileIds.includes(file.id))
+    : [];
+  const categories = node.categories ?? (() => {
+    const categoryCounts = new Map<string, number>();
+    for (const file of files) {
+      const category = file.category ?? 'Unclassified';
+      categoryCounts.set(category, (categoryCounts.get(category) ?? 0) + 1);
+    }
+    return [...categoryCounts.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([category, count]) => ({ category, count }));
+  })();
+  return {
+    folder: node.folder,
+    fileCount: node.fileCount,
+    categories,
+    fanIn: node.fanIn,
+    fanOut: node.fanOut,
+  };
+}
