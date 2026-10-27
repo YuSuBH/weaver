@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Shell } from './Shell';
-import { useGraphStore } from './store';
-import type { DataSource } from './data-source';
-import './index.css';
+import { useGraphStore } from '../state/store';
+import type { DataSource } from '../sources/data-source';
+import '../styles/index.css';
 
 export interface AppProps {
   dataSource: DataSource;

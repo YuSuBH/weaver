@@ -1,19 +1,20 @@
-export { App } from './App';
-export type { DataSource } from './data-source';
-export { FixtureSource } from './fixture-source';
-export { useGraphStore } from './store';
-export type { LayoutEngine, LayoutResult, LayoutNode, LayoutEdge } from './layout-engine';
-export { ElkLayoutEngine } from './elk-layout';
+export { App } from './components/App';
+export type { DataSource } from './sources/data-source';
+export { FixtureSource } from './sources/fixture-source';
+export { HostSource } from './sources/host-source';
+export { useGraphStore } from './state/store';
+export type { LayoutEngine, LayoutResult, LayoutNode, LayoutEdge } from './layout/layout-engine';
+export { ElkLayoutEngine } from './layout/elk-layout';
 export {
   deriveGraphEdges,
   deriveFileFanMetrics,
   type DerivedGraphEdge,
   type FileFanMetrics,
-} from './edges';
-export { computeActiveElements, type ActiveElements } from './selection';
+} from './layout/edges';
+export { computeActiveElements, type ActiveElements } from './state/selection';
 export {
   computeFitZoom,
   computeRefitZoom,
   computeRefitViewport,
   getNodesBounds,
-} from './viewport';
+} from './layout/viewport';

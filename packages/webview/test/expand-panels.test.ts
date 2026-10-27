@@ -1,14 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import { foldDirectories, type AnalysisResult, type FoldedGraph } from '@depgraph/core';
-import { ElkLayoutEngine, calculateNodeSize, PANEL_HEADER_HEIGHT, PANEL_ROW_HEIGHT, PANEL_PADDING } from '../src/elk-layout';
-import { deriveGraphEdges, deriveFileFanMetrics, computePanelWindow, MAX_VISIBLE_ROWS } from '../src/edges';
-import { computeActiveElements } from '../src/selection';
+import { ElkLayoutEngine, calculateNodeSize, PANEL_HEADER_HEIGHT, PANEL_ROW_HEIGHT, PANEL_PADDING } from '../src/layout/elk-layout';
+import { deriveGraphEdges, deriveFileFanMetrics, computePanelWindow, MAX_VISIBLE_ROWS } from '../src/layout/edges';
+import { computeActiveElements } from '../src/state/selection';
 import {
   computeFitZoom,
   computeRefitZoom,
   computeRefitViewport,
   getNodesBounds,
-} from '../src/viewport';
+} from '../src/layout/viewport';
 import bigRepoJson from '../../../fixtures/big-repo.json';
 import { getFileType } from '@depgraph/core';
 
@@ -326,7 +326,7 @@ describe('Phase 4B – Expandable Folder Panels', () => {
 
   describe('Store expandNode and collapseNode actions', () => {
     it('expandNode adds node to expanded idempotently and collapseNode removes it', async () => {
-      const { useGraphStore } = await import('../src/store');
+      const { useGraphStore } = await import('../src/state/store');
       const store = useGraphStore.getState();
 
       store.setResult(FIXTURE);
@@ -594,7 +594,7 @@ describe('Phase 4B – Expandable Folder Panels', () => {
 
     describe('GraphStore scroll offset state', () => {
       it('updates scroll offset and resets offset on collapse', async () => {
-        const { useGraphStore } = await import('../src/store');
+        const { useGraphStore } = await import('../src/state/store');
         const store = useGraphStore.getState();
 
         store.expandNode('folderA');

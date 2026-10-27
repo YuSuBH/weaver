@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { useGraphStore } from '../src/store';
+import { useGraphStore } from '../src/state/store';
 import type { AnalysisResult } from '@depgraph/core';
 
 const result: AnalysisResult = {

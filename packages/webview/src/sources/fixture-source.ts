@@ -1,6 +1,6 @@
 import type { AnalysisResult } from '@depgraph/core';
 import type { DataSource } from './data-source';
-import fixture from '../fixtures/big-repo.json';
+import fixture from '../../fixtures/big-repo.json';
 
 /**
  * FixtureSource – loads the fixture JSON at import time (bundled by Vite).

@@ -1,8 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { App } from './App';
-import { FixtureSource } from './fixture-source';
-import { HostSource } from './host-source';
+import { App } from './components/App';
+import { FixtureSource } from './sources/fixture-source';
+import { HostSource } from './sources/host-source';
 
 /**
  * Dev harness entry point.

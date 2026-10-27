@@ -1,5 +1,5 @@
-import { useGraphStore } from './store';
-import { categoryColour } from './palette';
+import { useGraphStore } from '../state/store';
+import { categoryColour } from '../styles/palette';
 
 /**
  * LeftRail – narrow sidebar listing file categories with colour swatches,

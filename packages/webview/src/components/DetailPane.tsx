@@ -1,7 +1,7 @@
 import { computeInsights, dependencyChain, fileDetail, folderDetail, repoSummary, getFileType, blastRadius } from '@depgraph/core';
 import { useMemo, useState } from 'react';
-import { useGraphStore } from './store';
-import { categoryColour } from './palette';
+import { useGraphStore } from '../state/store';
+import { categoryColour } from '../styles/palette';
 
 function splitPath(filePath: string): { dir: string; name: string } {
   const lastSlash = filePath.lastIndexOf('/');

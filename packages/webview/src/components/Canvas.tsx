@@ -10,24 +10,21 @@ import {
   Position,
   useReactFlow,
 } from '@xyflow/react';
-// The stylesheet is resolved by the bundler; @xyflow/react does not provide
-// TypeScript declarations for this side-effect import.
-// @ts-expect-error -- CSS imports are handled by the webview bundler.
 import '@xyflow/react/dist/style.css';
 import { getFileType, walk } from '@depgraph/core';
 import type { FoldedGraph, FileNode, Edge as RawEdge } from '@depgraph/core';
-import type { LayoutEngine, LayoutResult } from './layout-engine';
+import type { LayoutEngine, LayoutResult } from '../layout/layout-engine';
 import {
   deriveGraphEdges,
   deriveFileFanMetrics,
   computePanelWindow,
   type DerivedGraphEdge,
   MAX_VISIBLE_ROWS,
-} from './edges';
-import { computeActiveElements } from './selection';
-import { computeRefitViewport } from './viewport';
-import { categoryColour } from './palette';
-import type { CategoryInfo, RelationMode } from './store';
+} from '../layout/edges';
+import { computeActiveElements } from '../state/selection';
+import { computeRefitViewport } from '../layout/viewport';
+import { categoryColour } from '../styles/palette';
+import type { CategoryInfo, RelationMode } from '../state/store';
 
 // ---------------------------------------------------------------------------
 // Helpers

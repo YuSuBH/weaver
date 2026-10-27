@@ -1,4 +1,4 @@
-import type { DerivedGraphEdge } from './edges';
+import type { DerivedGraphEdge } from '../layout/edges';
 
 export interface ActiveElements {
   nodeIds: Set<string>;

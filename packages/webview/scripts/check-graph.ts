@@ -1,5 +1,5 @@
 import { foldDirectories, type AnalysisResult } from '@depgraph/core';
-import { ElkLayoutEngine } from '../src/elk-layout';
+import { ElkLayoutEngine } from '../src/layout/elk-layout';
 import fixture from '../../../fixtures/big-repo.json';
 
 async function main() {
