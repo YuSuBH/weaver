@@ -654,8 +654,32 @@ export function Canvas({
 
   // Build React Flow edges
   const rfEdges = useMemo<RfEdge[]>(() => {
+    const nodeFiles = new Map(graph.nodes.map((node) => [node.id, node.fileIds]));
+    const endpointFileIds = (nodeId: string, rowId: string | undefined): string[] => {
+      if (rowId && filesById.has(rowId)) return [rowId];
+      return nodeFiles.get(nodeId) ?? [];
+    };
+    const endpointMatches = (
+      nodeId: string,
+      rowId: string | undefined,
+      predicate: (fileId: string) => boolean,
+    ): boolean => endpointFileIds(nodeId, rowId).some(predicate);
+
     return derivedEdges.map((de) => {
-      const isEdgeActive = !activeElements || activeElements.edgeIds.has(de.id);
+      const relationEdgeActive = !relationFileIds ||
+        (
+          endpointMatches(de.source, de.sourceRowId, (fileId) => relationFileIds.has(fileId)) &&
+          endpointMatches(de.target, de.targetRowId, (fileId) => relationFileIds.has(fileId))
+        );
+      const categoryEdgeActive = !activeCategory ||
+        (
+          endpointMatches(de.source, de.sourceRowId, (fileId) => getFileType(filesById.get(fileId)?.path ?? '') === activeCategory) &&
+          endpointMatches(de.target, de.targetRowId, (fileId) => getFileType(filesById.get(fileId)?.path ?? '') === activeCategory)
+        );
+      const isEdgeActive =
+        relationEdgeActive &&
+        categoryEdgeActive &&
+        (!activeElements || activeElements.edgeIds.has(de.id));
       const opacity = isEdgeActive ? 1 : 0.2;
 
       return {
@@ -677,7 +701,7 @@ export function Canvas({
         selectable: false,
       };
     });
-  }, [derivedEdges, activeElements]);
+  }, [derivedEdges, activeElements, activeCategory, relationFileIds, filesById, graph.nodes]);
 
   return (
     <div style={{ width: '100%', height: '100%' }}>
