@@ -92,14 +92,15 @@ export function DetailPane() {
   const relationMode = useGraphStore((s) => s.relationMode);
   const relationDepth = useGraphStore((s) => s.relationDepth);
   const toggleRelation = useGraphStore((s) => s.toggleRelation);
-  const setRelationDepth = useGraphStore((s) => s.setRelationDepth);
+    const setRelationDepth = useGraphStore((s) => s.setRelationDepth);
+  const [insightsOpen, setInsightsOpen] = useState(false);
+  const insights = useMemo(() => (result ? computeInsights(result) : []), [result]);
+
   if (!result) return <aside className="detail-pane" />;
   const selectedFile = fileDetail(result, selection ?? '');
   const selectedFolder = foldedGraph?.nodes.find((node) => node.id === selection);
   const selectedFolderDetail = selectedFolder ? folderDetail(selectedFolder, result) : null;
   const summary = repoSummary(result);
-  const insights = useMemo(() => computeInsights(result), [result]);
-  const [insightsOpen, setInsightsOpen] = useState(false);
 
   const selectedFileSplit = selectedFile ? splitPath(selectedFile.path) : null;
   const fileType = selectedFile ? getFileType(selectedFile.path) : null;

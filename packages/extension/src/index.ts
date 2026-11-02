@@ -33,8 +33,11 @@ async function chooseRoot(contextUri?: vscode.Uri): Promise<string | undefined> 
 function webviewHtml(context: vscode.ExtensionContext, webview: vscode.Webview): string {
   const webviewRoot = path.join(context.extensionPath, 'dist', 'webview');
   const html = fs.readFileSync(path.join(webviewRoot, 'index.html'), 'utf8');
-  const resourceUri = (resourcePath: string): string =>
-    webview.asWebviewUri(vscode.Uri.file(path.join(webviewRoot, resourcePath))).toString();
+  const resourceUri = (resourcePath: string): string => {
+    const segments = resourcePath.split(/[/\\]+/).filter(Boolean);
+    const fileUri = vscode.Uri.joinPath(context.extensionUri, 'dist', 'webview', ...segments);
+    return webview.asWebviewUri(fileUri).toString();
+  };
   const scriptNonce = nonce();
   const withResources = html
     .replace(/(src|href)="\.\/([^"]+)"/g, (_match, attribute: string, resourcePath: string) =>
@@ -43,11 +46,12 @@ function webviewHtml(context: vscode.ExtensionContext, webview: vscode.Webview):
     .replace(/<script\b(?![^>]*\bnonce=)/g, `<script nonce="${scriptNonce}"`);
   const csp = [
     "default-src 'none'",
-    `script-src 'nonce-${scriptNonce}'`,
+    `script-src 'nonce-${scriptNonce}' ${webview.cspSource}`,
     `style-src ${webview.cspSource} 'unsafe-inline'`,
     `img-src ${webview.cspSource} data:`,
     `font-src ${webview.cspSource}`,
-    "connect-src 'none'",
+    `worker-src ${webview.cspSource} blob:`,
+    `connect-src ${webview.cspSource} data:`,
   ].join('; ');
   return withResources.replace(
     '<head>',
@@ -95,24 +99,27 @@ function showPanel(context: vscode.ExtensionContext, result: AnalysisResult): vo
   if (panel) {
     panel.reveal(vscode.ViewColumn.Active);
     panel.webview.html = webviewHtml(context, panel.webview);
+    void panel.webview.postMessage({ type: 'init', result: currentResult });
   } else {
-    const webviewRoot = vscode.Uri.file(path.join(context.extensionPath, 'dist', 'webview'));
+    const webviewRoot = vscode.Uri.joinPath(context.extensionUri, 'dist', 'webview');
     panel = vscode.window.createWebviewPanel('depgraph', 'Dependency Graph', vscode.ViewColumn.Active, {
       enableScripts: true,
+      retainContextWhenHidden: true,
       localResourceRoots: [webviewRoot],
     });
     panel.onDidDispose(() => {
       panel = undefined;
     }, undefined, context.subscriptions);
     panel.webview.onDidReceiveMessage(
-      async (message: WebviewToHostMessage) => {
+      async (message: WebviewToHostMessage | { type: 'error'; error: string }) => {
         if (message.type === 'ready') {
           if (currentResult) {
             await panel?.webview.postMessage({ type: 'init', result: currentResult });
           }
-
         } else if (message.type === 'openFile' && currentRoot) {
           await openFile(currentRoot, message.path);
+        } else if (message.type === 'error') {
+          void vscode.window.showErrorMessage(`Webview error: ${message.error}`);
         }
       },
       undefined,

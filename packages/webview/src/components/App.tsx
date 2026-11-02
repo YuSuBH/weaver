@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Shell } from './Shell';
 import { useGraphStore } from '../state/store';
 import type { DataSource } from '../sources/data-source';
@@ -6,6 +6,43 @@ import '../styles/index.css';
 
 export interface AppProps {
   dataSource: DataSource;
+}
+
+interface ErrorBoundaryProps {
+  children: React.ReactNode;
+}
+
+interface ErrorBoundaryState {
+  hasError: boolean;
+  error: Error | null;
+}
+
+class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundaryState> {
+  constructor(props: ErrorBoundaryProps) {
+    super(props);
+    this.state = { hasError: false, error: null };
+  }
+
+  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error: Error, errorInfo: React.ErrorInfo): void {
+    console.error('[DepGraph Webview Render Error]:', error, errorInfo);
+  }
+
+  render(): React.ReactNode {
+    if (this.state.hasError) {
+      return (
+        <div style={{ padding: 24, color: '#f48771', fontFamily: 'monospace', whiteSpace: 'pre-wrap', background: '#1e1e1e' }}>
+          <h2>Webview Rendering Error</h2>
+          <pre>{this.state.error?.message}</pre>
+          <pre>{this.state.error?.stack}</pre>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
 }
 
 /**
@@ -46,12 +83,16 @@ export function App({ dataSource }: AppProps) {
 
   if (error) {
     return (
-      <div className="app-error">
+      <div className="app-error" style={{ padding: 24, color: '#f48771', fontFamily: 'monospace' }}>
         <h2>Failed to load data</h2>
         <pre>{error}</pre>
       </div>
     );
   }
 
-  return <Shell />;
+  return (
+    <ErrorBoundary>
+      <Shell />
+    </ErrorBoundary>
+  );
 }

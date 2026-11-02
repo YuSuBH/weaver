@@ -44,6 +44,7 @@
     "@depgraph/core": "workspace:*"
   },
   "devDependencies": {
+    "@depgraph/webview": "workspace:*",
     "@types/vscode": "^1.85.0",
     "esbuild": "^0.25.0"
   }

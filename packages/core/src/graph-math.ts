@@ -194,7 +194,8 @@ function bfsPath(
 }
 
 function isEntryLike(file: FileNode): boolean {
-  const basename = path.posix.basename(file.path);
+  const parts = file.path.split('/');
+  const basename = parts[parts.length - 1] ?? file.path;
   const name = basename.replace(/\.[^.]+$/, '').toLowerCase();
   return ['index', 'main', 'cli', 'bin'].includes(name);
 }
@@ -210,6 +211,7 @@ function packageAndTsconfigTargets(result: AnalysisResult): Set<string> {
   };
   const readJson = (name: string): Record<string, unknown> | undefined => {
     try {
+      if (typeof fs?.readFileSync !== 'function' || typeof path?.join !== 'function') return undefined;
       const value: unknown = JSON.parse(fs.readFileSync(path.join(result.root, name), 'utf8'));
       return typeof value === 'object' && value !== null ? value as Record<string, unknown> : undefined;
     } catch {

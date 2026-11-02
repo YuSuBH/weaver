@@ -4,6 +4,23 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>DepGraph – Dependency Map</title>
+    <script>
+      window.addEventListener('error', function(e) {
+        var msg = e.message || (e.target && e.target.src ? 'Failed to load script: ' + e.target.src : 'Error event');
+        var stack = (e.error && e.error.stack) ? e.error.stack : '';
+        var banner = document.createElement('div');
+        banner.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:#1e1e1e;color:#f48771;padding:24px;font-family:monospace;font-size:13px;z-index:999999;overflow:auto;white-space:pre-wrap;';
+        banner.innerHTML = '<h3>[DepGraph Webview Error]</h3><p>' + msg + '</p>' + (stack ? '<pre>' + stack + '</pre>' : '');
+        document.body.appendChild(banner);
+      }, true);
+      window.addEventListener('unhandledrejection', function(e) {
+        var stack = (e.reason && e.reason.stack) ? e.reason.stack : String(e.reason);
+        var banner = document.createElement('div');
+        banner.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:#1e1e1e;color:#f48771;padding:24px;font-family:monospace;font-size:13px;z-index:999999;overflow:auto;white-space:pre-wrap;';
+        banner.innerHTML = '<h3>[DepGraph Unhandled Rejection]</h3><pre>' + stack + '</pre>';
+        document.body.appendChild(banner);
+      });
+    </script>
   </head>
   <body>
     <div id="root"></div>

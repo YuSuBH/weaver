@@ -51,6 +51,9 @@ importers:
         specifier: workspace:*
         version: link:../core
     devDependencies:
+      '@depgraph/webview':
+        specifier: workspace:*
+        version: link:../webview
       '@types/vscode':
         specifier: ^1.85.0
         version: 1.140.0
