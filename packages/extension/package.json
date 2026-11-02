@@ -24,6 +24,10 @@
       {
         "command": "depgraph.showHere",
         "title": "Show Dependency Graph Here"
+      },
+      {
+        "command": "depgraph.clearCache",
+        "title": "Dependency Graph: Clear Cache"
       }
     ],
     "menus": {
@@ -34,10 +38,36 @@
           "group": "navigation"
         }
       ]
+    },
+    "configuration": {
+      "title": "Dependency Graph",
+      "properties": {
+        "depgraph.maxFileSizeKB": {
+          "type": "integer",
+          "default": 1024,
+          "minimum": 1,
+          "description": "Maximum file size in KB to analyze as a graph node."
+        },
+        "depgraph.extraIgnoreGlobs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Additional path fragments or globs to ignore during dependency graph analysis."
+        },
+        "depgraph.foldTarget": {
+          "type": "integer",
+          "default": 24,
+          "minimum": 8,
+          "maximum": 60,
+          "description": "Target number of folded directory nodes to show in the map."
+        }
+      }
     }
   },
   "scripts": {
-    "build": "esbuild src/index.ts --bundle --platform=node --format=cjs --external:vscode --outfile=dist/extension.js && node scripts/copy-webview.mjs",
+    "build": "esbuild src/index.ts --bundle --platform=node --format=cjs --external:vscode --outfile=dist/extension.js && esbuild src/worker.ts --bundle --platform=node --format=cjs --outfile=dist/worker.js && node scripts/copy-webview.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

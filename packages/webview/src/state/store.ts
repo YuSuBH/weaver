@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 import type { AnalysisResult } from '@depgraph/core';
-import { foldDirectories, deriveCategories, deriveFileTypeCategories } from '@depgraph/core';
+import { foldDirectories, deriveFileTypeCategories } from '@depgraph/core';
 import type { FoldedGraph } from '@depgraph/core';
+import type { WebviewPersistedState } from '../sources/data-source';
 
 export interface CategoryInfo {
   category: string;
@@ -15,7 +16,7 @@ export interface GraphStore {
   /** Raw analysis result from the data source. */
   result: AnalysisResult | null;
 
-  /** Folded graph derived from result + expanded set. */
+  /** Folded graph derived from result + expanded set + foldTarget. */
   foldedGraph: FoldedGraph | null;
 
   /** Set of expanded node IDs (folders that should be unfolded). */
@@ -35,11 +36,26 @@ export interface GraphStore {
   relationMode: RelationMode | null;
   relationDepth: number;
 
+  /** Fold target count (min 8, max 60, default 24). */
+  foldTarget: number;
+
   /** Derived category list from the result. */
   categories: CategoryInfo[];
 
+  /** Scroll offset for expanded panel nodes (nodeId -> file index offset). */
+  scrollOffsets: Record<string, number>;
+
+  /** Initialize store from persisted state (from vscode.getState). */
+  initFromPersistedState: (state: WebviewPersistedState) => void;
+
   /** Set the analysis result and derive folded graph + categories. */
   setResult: (result: AnalysisResult) => void;
+
+  /** Incremental update: preserves expanded, selection, hover, activeTab, activeCategory. */
+  updateResult: (result: AnalysisResult) => void;
+
+  /** Set fold target and re-fold. */
+  setFoldTarget: (target: number) => void;
 
   /** Expand a node into an open panel. */
   expandNode: (nodeId: string) => void;
@@ -60,9 +76,6 @@ export interface GraphStore {
   /** Set active tab. */
   setActiveTab: (tab: ActiveTab) => void;
 
-  /** Scroll offset for expanded panel nodes (nodeId -> file index offset). */
-  scrollOffsets: Record<string, number>;
-
   /** Set scroll offset for an expanded panel node. */
   setScrollOffset: (nodeId: string, offset: number) => void;
 
@@ -77,10 +90,9 @@ export interface GraphStore {
 function deriveFoldedGraph(
   result: AnalysisResult,
   _expanded: Set<string>,
+  foldTarget: number = 24,
 ): FoldedGraph {
-  // For now, expanded set is unused (folding uses default targetMax).
-  // Future phases will use it to selectively unfold nodes.
-  return foldDirectories(result);
+  return foldDirectories(result, { targetMax: foldTarget });
 }
 
 export const useGraphStore = create<GraphStore>((set, get) => ({
@@ -93,39 +105,125 @@ export const useGraphStore = create<GraphStore>((set, get) => ({
   activeCategory: null,
   relationMode: null,
   relationDepth: 2,
+  foldTarget: 24,
   categories: [],
   scrollOffsets: {},
   openFile: () => undefined,
 
+  initFromPersistedState: (persisted: WebviewPersistedState) => {
+    const nextExpanded = new Set<string>(persisted.expanded || []);
+    const nextFoldTarget = persisted.foldTarget && persisted.foldTarget >= 8 && persisted.foldTarget <= 60
+      ? persisted.foldTarget
+      : get().foldTarget;
+    set({
+      expanded: nextExpanded,
+      selection: persisted.selection ?? null,
+      activeTab: persisted.activeTab ?? 'structure',
+      activeCategory: persisted.activeCategory ?? null,
+      foldTarget: nextFoldTarget,
+    });
+  },
+
   setResult: (result: AnalysisResult) => {
-    const expanded = get().expanded;
-    const foldedGraph = deriveFoldedGraph(result, expanded);
+    const { expanded, selection, foldTarget } = get();
+    const foldedGraph = deriveFoldedGraph(result, expanded, foldTarget);
     const categories = deriveFileTypeCategories(result);
-    set({ result, foldedGraph, categories });
+
+    // If selection was restored from persisted state, check validity
+    let validSelection = selection;
+    if (selection) {
+      const validFileIds = new Set(result.files.map((f) => f.id));
+      const validFolderIds = new Set(foldedGraph.nodes.map((n) => n.id));
+      if (!validFileIds.has(selection) && !validFolderIds.has(selection)) {
+        validSelection = null;
+      }
+    }
+
+    set({ result, foldedGraph, categories, selection: validSelection });
+  },
+
+  updateResult: (newResult: AnalysisResult) => {
+    const { expanded, selection, hover, activeTab, activeCategory, foldTarget, scrollOffsets } = get();
+
+    const validFileIds = new Set(newResult.files.map((f) => f.id));
+    const foldedGraph = deriveFoldedGraph(newResult, expanded, foldTarget);
+    const validFolderIds = new Set(foldedGraph.nodes.map((n) => n.id));
+
+    // Keep expanded when the same ids still exist; drop ids that vanished
+    const nextExpanded = new Set<string>();
+    const nextOffsets: Record<string, number> = {};
+    for (const id of expanded) {
+      if (validFolderIds.has(id)) {
+        nextExpanded.add(id);
+        if (scrollOffsets[id] !== undefined) {
+          nextOffsets[id] = scrollOffsets[id];
+        }
+      }
+    }
+
+    // Keep selection if exists, else null
+    let nextSelection: string | null = null;
+    if (selection) {
+      if (validFileIds.has(selection) || validFolderIds.has(selection)) {
+        nextSelection = selection;
+      }
+    }
+
+    // Keep hover if exists, else null
+    let nextHover: string | null = null;
+    if (hover) {
+      if (validFileIds.has(hover) || validFolderIds.has(hover)) {
+        nextHover = hover;
+      }
+    }
+
+    // Categories
+    const categories = deriveFileTypeCategories(newResult);
+    const validCategories = new Set(categories.map((c) => c.category));
+    const nextCategory = activeCategory && validCategories.has(activeCategory) ? activeCategory : null;
+
+    set({
+      result: newResult,
+      foldedGraph,
+      expanded: nextExpanded,
+      selection: nextSelection,
+      hover: nextHover,
+      activeTab, // keep activeTab
+      activeCategory: nextCategory,
+      categories,
+      scrollOffsets: nextOffsets,
+    });
+  },
+
+  setFoldTarget: (target: number) => {
+    const clamped = Math.max(8, Math.min(60, target));
+    const { result, expanded } = get();
+    const foldedGraph = result ? deriveFoldedGraph(result, expanded, clamped) : null;
+    set({ foldTarget: clamped, foldedGraph });
   },
 
   expandNode: (nodeId: string) => {
-    const { expanded, result } = get();
+    const { expanded, result, foldTarget } = get();
     if (expanded.has(nodeId)) return;
     const next = new Set(expanded);
     next.add(nodeId);
-    const foldedGraph = result ? deriveFoldedGraph(result, next) : null;
+    const foldedGraph = result ? deriveFoldedGraph(result, next, foldTarget) : null;
     set({ expanded: next, foldedGraph });
   },
 
   collapseNode: (nodeId: string) => {
-    const { expanded, result, scrollOffsets } = get();
+    const { expanded, result, foldTarget, scrollOffsets } = get();
     if (!expanded.has(nodeId)) return;
     const next = new Set(expanded);
     next.delete(nodeId);
     const nextOffsets = { ...scrollOffsets };
     delete nextOffsets[nodeId];
-    const foldedGraph = result ? deriveFoldedGraph(result, next) : null;
+    const foldedGraph = result ? deriveFoldedGraph(result, next, foldTarget) : null;
     set({ expanded: next, foldedGraph, scrollOffsets: nextOffsets });
   },
 
   toggleExpanded: (nodeId: string) => {
-    const { expanded, result, scrollOffsets } = get();
+    const { expanded, result, foldTarget, scrollOffsets } = get();
     const next = new Set(expanded);
     const nextOffsets = { ...scrollOffsets };
     if (next.has(nodeId)) {
@@ -134,9 +232,7 @@ export const useGraphStore = create<GraphStore>((set, get) => ({
     } else {
       next.add(nodeId);
     }
-    const foldedGraph = result
-      ? deriveFoldedGraph(result, next)
-      : null;
+    const foldedGraph = result ? deriveFoldedGraph(result, next, foldTarget) : null;
     set({ expanded: next, foldedGraph, scrollOffsets: nextOffsets });
   },
 
@@ -153,8 +249,9 @@ export const useGraphStore = create<GraphStore>((set, get) => ({
   },
 
   setSelection: (nodeId: string | null) => set({ selection: nodeId, relationMode: null }),
+
   selectFile: (fileId: string) => {
-    const { result, foldedGraph, expanded } = get();
+    const { result, foldedGraph, expanded, foldTarget } = get();
     const file = result?.files.find((candidate) => candidate.id === fileId);
     if (!file) return;
     const folderNode = foldedGraph?.nodes.find((node) => node.fileIds.includes(fileId));
@@ -163,7 +260,7 @@ export const useGraphStore = create<GraphStore>((set, get) => ({
       nextExpanded.add(folderNode.id);
       set({
         expanded: nextExpanded,
-        foldedGraph: result ? deriveFoldedGraph(result, nextExpanded) : null,
+        foldedGraph: result ? deriveFoldedGraph(result, nextExpanded, foldTarget) : null,
         selection: fileId,
         relationMode: null,
       });
@@ -171,6 +268,7 @@ export const useGraphStore = create<GraphStore>((set, get) => ({
     }
     set({ selection: fileId, relationMode: null });
   },
+
   setHover: (nodeId: string | null) => set({ hover: nodeId }),
   setActiveTab: (tab: ActiveTab) => set({ activeTab: tab }),
   setActiveCategory: (category: string | null) =>

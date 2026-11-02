@@ -5,6 +5,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@depgraph/core': path.resolve(__dirname, 'packages/core/src'),
+      vscode: path.resolve(__dirname, 'packages/extension/test/vscode-mock.ts'),
     },
   },
   test: {

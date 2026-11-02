@@ -9,7 +9,8 @@
     "typecheck": "pnpm -r run typecheck",
     "depgraph": "tsx packages/cli/src/bin.ts",
     "acceptance": "tsx scripts/acceptance.ts",
-    "print-fold": "tsx scripts/print-fold.ts"
+    "print-fold": "tsx scripts/print-fold.ts",
+    "benchmark": "tsx scripts/benchmark.ts"
   },
   "devDependencies": {
     "@depgraph/cli": "workspace:*",

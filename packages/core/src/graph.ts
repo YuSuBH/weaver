@@ -69,7 +69,11 @@ function edgeKey(from: string, to: string, kind: EdgeKind): string {
  * For each included file, reads its source, extracts imports, resolves them,
  * and classifies the edge.  Returns deduplicated edges and coverage.
  */
-export function buildGraph(rootDir: string, walkResult: WalkResult): GraphResult {
+export function buildGraph(
+  rootDir: string,
+  walkResult: WalkResult,
+  onProgress?: (processed: number, total: number) => void,
+): GraphResult {
   const { included, skipped } = walkResult;
 
   const ctx = buildResolverContext(rootDir, included, skipped);
@@ -106,7 +110,11 @@ export function buildGraph(rootDir: string, walkResult: WalkResult): GraphResult
   // Process files in sorted order for deterministic example selection.
   const sortedFiles = [...included].sort((a, b) => a.path.localeCompare(b.path));
 
-  for (const file of sortedFiles) {
+  for (let i = 0; i < sortedFiles.length; i++) {
+    const file = sortedFiles[i];
+    if (onProgress && (i % 25 === 0 || i === sortedFiles.length - 1)) {
+      onProgress(i + 1, sortedFiles.length);
+    }
     const absPath = path.join(rootDir, ...file.path.split('/'));
 
     let sourceText: string;

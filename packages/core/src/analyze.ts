@@ -25,12 +25,22 @@ import { fileId } from './id.js';
 // Public API
 // ---------------------------------------------------------------------------
 
+export interface ProgressReport {
+  phase: string;
+  processed?: number;
+  total?: number;
+}
+
 export interface AnalyzeOptions {
   /**
    * Adapter to use.  Defaults to the 'none' fallback.
    * Pass a custom adapter to enable framework-specific classification.
    */
   adapter?: Adapter;
+  /**
+   * Progress callback to stream phase name and files processed.
+   */
+  onProgress?: (progress: ProgressReport) => void;
 }
 
 // ---------------------------------------------------------------------------
@@ -85,13 +95,20 @@ export function analyze(rootDir: string, options: AnalyzeOptions = {}): Analysis
   const fsView = makeFsView(rootDir);
 
   // ── 1. Walk ──────────────────────────────────────────────────────────────
+  options.onProgress?.({ phase: 'Scanning workspace' });
   const walkResult = walkRepository(rootDir);
   const { included, skipped } = walkResult;
 
   // ── 2. Build graph (edges, metrics, coverage) ─────────────────────────────
-  const { edges: graphEdges, metrics, coverage } = buildGraph(rootDir, walkResult);
+  options.onProgress?.({ phase: 'Building dependency graph', processed: 0, total: included.length });
+  const { edges: graphEdges, metrics, coverage } = buildGraph(
+    rootDir,
+    walkResult,
+    (processed, total) => options.onProgress?.({ phase: 'Building dependency graph', processed, total }),
+  );
 
   // ── 3. Adapter classification ─────────────────────────────────────────────
+  options.onProgress?.({ phase: 'Classifying and validating' });
   //    Build a Set of entry-point paths returned by the adapter.
   const entryPaths = new Set(adapter.entryPoints(fsView));
 
