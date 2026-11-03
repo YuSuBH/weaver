@@ -75,7 +75,7 @@ export function dependencyChain(edges: Edge[], startId: string, maxDepth = 2): M
 
 interface TarjanFrame {
   id: string;
-  nextNeighbor: number;
+  cursor: number;
 }
 
 export function findCycles(files: FileNode[], edges: Edge[]): string[][] {
@@ -91,32 +91,32 @@ export function findCycles(files: FileNode[], edges: Edge[]): string[][] {
   const stack: string[] = [];
   const onStack = new Set<string>();
   const components: string[][] = [];
-  let nextIndex = 0;
+  let visitIndex = 0;
 
   for (const root of fileIds) {
     if (indices.has(root)) continue;
-    indices.set(root, nextIndex);
-    lowLinks.set(root, nextIndex);
-    nextIndex++;
+    indices.set(root, visitIndex);
+    lowLinks.set(root, visitIndex);
+    visitIndex++;
     stack.push(root);
     onStack.add(root);
-    const frames: TarjanFrame[] = [{ id: root, nextNeighbor: 0 }];
+    const frames: TarjanFrame[] = [{ id: root, cursor: 0 }];
 
     while (frames.length > 0) {
       const frame = frames[frames.length - 1];
       const neighbors = forward.get(frame.id) ?? [];
-      if (frame.nextNeighbor < neighbors.length) {
-        const neighbor = neighbors[frame.nextNeighbor++];
-        const neighborIndex = indices.get(neighbor);
-        if (neighborIndex === undefined) {
-          indices.set(neighbor, nextIndex);
-          lowLinks.set(neighbor, nextIndex);
-          nextIndex++;
+      if (frame.cursor < neighbors.length) {
+        const neighbor = neighbors[frame.cursor++];
+        const neighborIdx = indices.get(neighbor);
+        if (neighborIdx === undefined) {
+          indices.set(neighbor, visitIndex);
+          lowLinks.set(neighbor, visitIndex);
+          visitIndex++;
           stack.push(neighbor);
           onStack.add(neighbor);
-          frames.push({ id: neighbor, nextNeighbor: 0 });
+          frames.push({ id: neighbor, cursor: 0 });
         } else if (onStack.has(neighbor)) {
-          lowLinks.set(frame.id, Math.min(lowLinks.get(frame.id)!, neighborIndex));
+          lowLinks.set(frame.id, Math.min(lowLinks.get(frame.id)!, neighborIdx));
         }
         continue;
       }
@@ -232,7 +232,7 @@ function packageAndTsconfigTargets(result: AnalysisResult): Set<string> {
     const collectExports = (value: unknown): void => {
       if (typeof value === 'string') addTarget(value);
       else if (typeof value === 'object' && value !== null) {
-        for (const nested of Object.values(value)) collectExports(nested);
+        for (const inner of Object.values(value)) collectExports(inner);
       }
     };
     collectExports(exports);

@@ -1,0 +1,7 @@
+{
+  "name": "nuxt-fixture",
+  "dependencies": {
+    "nuxt": "3.0.0"
+  }
+}
+

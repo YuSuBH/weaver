@@ -18,6 +18,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { WalkedFile, SkippedEntry, SkipReason } from './walker.js';
 import type { UnresolvedReason } from './contract.js';
+import { isVueCompilerAvailable, isSvelteCompilerAvailable } from './sfc.js';
 
 // ---------------------------------------------------------------------------
 // Public types
@@ -88,6 +89,12 @@ const UNSUPPORTED_EXTENSIONS = new Set([
   '.toml',
   '.txt',
 ]);
+
+export function isUnsupportedExtension(ext: string): boolean {
+  if (ext === '.vue' && isVueCompilerAvailable()) return false;
+  if (ext === '.svelte' && isSvelteCompilerAvailable()) return false;
+  return UNSUPPORTED_EXTENSIONS.has(ext);
+}
 
 // ---------------------------------------------------------------------------
 // tsconfig loading
@@ -163,49 +170,67 @@ function readPackageJson(dir: string): PackageJson | undefined {
   }
 }
 
-function workspaceGlobRoots(pkg: PackageJson): string[] {
-  if (!pkg.workspaces) return [];
-  const patterns =
-    Array.isArray(pkg.workspaces) ? pkg.workspaces : (pkg.workspaces.packages ?? []);
-
-  // Strip trailing wildcards – we just need the directory prefix.
-  return patterns.map((p) => p.replace(/\/\*$/, '').replace(/\*$/, ''));
-}
-
-/**
- * Discover all workspace packages under `rootDir` by reading the root
- * package.json `workspaces` field and scanning the listed directories.
- *
- * Returns a Map from package name → absolute directory.
- */
-export function discoverWorkspacePackages(rootDir: string): Map<string, string> {
+function discoverWorkspacePackages(rootDir: string): Map<string, string> {
   const result = new Map<string, string>();
   const rootPkg = readPackageJson(rootDir);
-  if (!rootPkg) return result;
 
-  const roots = workspaceGlobRoots(rootPkg);
-
-  for (const globRoot of roots) {
-    const dir = path.join(rootDir, globRoot);
-    let entries: string[];
+  let patterns: string[] = [];
+  if (Array.isArray(rootPkg?.workspaces)) {
+    patterns = rootPkg.workspaces;
+  } else if (Array.isArray(rootPkg?.workspaces?.packages)) {
+    patterns = rootPkg.workspaces.packages;
+  } else {
     try {
-      entries = fs.readdirSync(dir);
+      const pnpmYaml = fs.readFileSync(
+        path.join(rootDir, 'pnpm-workspace.yaml'),
+        'utf8',
+      );
+      const lines = pnpmYaml.split('\n');
+      let inPackages = false;
+      for (const line of lines) {
+        if (/^\s*packages\s*:/.test(line)) {
+          inPackages = true;
+          continue;
+        }
+        if (inPackages) {
+          const match = /^\s*-\s*['"]?([^'"]+)['"]?/.exec(line);
+          if (match) {
+            patterns.push(match[1].trim());
+          } else if (/^\S/.test(line)) {
+            break;
+          }
+        }
+      }
     } catch {
-      continue;
+      // No pnpm-workspace.yaml either
     }
+  }
 
-    for (const entry of entries) {
-      const pkgDir = path.join(dir, entry);
+  for (const pattern of patterns) {
+    const normalized = pattern.replace(/[\\/]+$/, '');
+    if (normalized.endsWith('/*')) {
+      const baseDir = path.join(rootDir, normalized.slice(0, -2));
+      try {
+        const entries = fs.readdirSync(baseDir, { withFileTypes: true });
+        for (const entry of entries) {
+          if (entry.isDirectory()) {
+            const pkgDir = path.join(baseDir, entry.name);
+            const pkg = readPackageJson(pkgDir);
+            if (pkg?.name) {
+              result.set(pkg.name, pkgDir);
+            }
+          }
+        }
+      } catch {
+        // Directory doesn't exist, ignore
+      }
+    } else {
+      const pkgDir = path.join(rootDir, normalized);
       const pkg = readPackageJson(pkgDir);
       if (pkg?.name) {
         result.set(pkg.name, pkgDir);
       }
     }
-  }
-
-  // Also register the root package itself.
-  if (rootPkg.name) {
-    result.set(rootPkg.name, rootDir);
   }
 
   return result;
@@ -215,21 +240,20 @@ export function discoverWorkspacePackages(rootDir: string): Map<string, string> 
 // Context builder
 // ---------------------------------------------------------------------------
 
-/**
- * Build a ResolverContext from walker results.
- * Call this once per analysis run; pass the result to all resolveImport calls.
- */
 export function buildResolverContext(
   rootDir: string,
   included: WalkedFile[],
   skipped: SkippedEntry[],
 ): ResolverContext {
-  const includedByRelPath = new Map<string, WalkedFile>(
-    included.map((f) => [f.path, f]),
-  );
-  const skippedByRelPath = new Map<string, SkippedEntry>(
-    skipped.map((s) => [s.path, s]),
-  );
+  const includedByRelPath = new Map<string, WalkedFile>();
+  for (const f of included) {
+    includedByRelPath.set(f.path, f);
+  }
+
+  const skippedByRelPath = new Map<string, SkippedEntry>();
+  for (const s of skipped) {
+    skippedByRelPath.set(s.path, s);
+  }
 
   const compilerOptions = loadCompilerOptions(rootDir);
   const workspacePackages = discoverWorkspacePackages(rootDir);
@@ -244,35 +268,24 @@ export function buildResolverContext(
 }
 
 // ---------------------------------------------------------------------------
-// Helpers
+// Helpers for classifying ts.resolveModuleName results
 // ---------------------------------------------------------------------------
 
-/** True when a specifier looks like a relative path. */
 function isRelative(specifier: string): boolean {
   return specifier.startsWith('./') || specifier.startsWith('../');
 }
 
-/** True when a resolved absolute path lives inside node_modules. */
 function isInsideNodeModules(absPath: string): boolean {
-  return absPath.includes(`${path.sep}node_modules${path.sep}`) ||
-    absPath.includes('/node_modules/');
+  const normalized = absPath.replace(/\\/g, '/');
+  return normalized.includes('/node_modules/');
 }
 
-/**
- * Convert an absolute path to a posix-relative path from rootDir.
- * Returns undefined if the path does not start with rootDir.
- */
 function toRelPosix(rootDir: string, absPath: string): string | undefined {
   const rel = path.relative(rootDir, absPath);
-  if (rel.startsWith('..')) return undefined; // outside root
+  if (rel.startsWith('..')) return undefined;
   return rel.replace(/\\/g, '/');
 }
 
-/**
- * Check if a specifier looks like an alias (starts with @, letters, or
- * digits but not a relative path and not node:) and has no tsconfig paths
- * entry that could match it.
- */
 function isLikelyAlias(
   specifier: string,
   compilerOptions: ts.CompilerOptions,
@@ -280,14 +293,12 @@ function isLikelyAlias(
   if (isRelative(specifier)) return false;
   if (specifier.startsWith('node:')) return false;
 
-  // Bare package names (e.g. 'react', '@scope/pkg') are NOT aliases.
+  // Bare package names (e.g. 'lodash', '@scope/pkg') are NOT aliases.
   // An alias would typically look like '@/components' or '~/utils'.
   const pathsKeys = Object.keys(compilerOptions.paths ?? {});
   if (pathsKeys.length === 0) return false;
 
-  // Check if any paths key pattern could match.
   for (const key of pathsKeys) {
-    // Exact match or wildcard match.
     if (key === specifier) return true;
     if (key.endsWith('/*')) {
       const prefix = key.slice(0, -2);
@@ -323,25 +334,40 @@ export function resolveImport(
   // 1. Unsupported extension check (before any resolution attempt)
   // ------------------------------------------------------------------
   const specExt = path.extname(specifier).toLowerCase();
-  if (specExt && UNSUPPORTED_EXTENSIONS.has(specExt)) {
+  if (specExt && isUnsupportedExtension(specExt)) {
     return { kind: 'unresolved', reason: 'unsupported-extension' };
   }
 
   // ------------------------------------------------------------------
-  // 2. Bare specifiers that might be workspace packages
+  // 2. Built-in Node modules are external
   // ------------------------------------------------------------------
-  if (!isRelative(specifier) && !specifier.startsWith('node:')) {
+  if (specifier.startsWith('node:')) {
+    return { kind: 'external' };
+  }
+
+  // ------------------------------------------------------------------
+  // 2b. Bare specifiers that might be workspace packages
+  // ------------------------------------------------------------------
+  if (!isRelative(specifier)) {
     const workspaceDir = ctx.workspacePackages.get(specifier);
     if (workspaceDir) {
-      // Treat as internal – resolve its main entry later.
-      // For now, treat the package directory as an internal resolution root.
       const relDir = toRelPosix(rootDir, workspaceDir);
       if (relDir !== undefined) {
-        // It's a workspace-internal package; we still need to resolve to an
-        // actual file.  Fall through to ts.resolveModuleName which will find
-        // the entry via package.json exports / main.
+        // Handled via ts.resolveModuleName
       }
     }
+  }
+
+  // Helper to check if a relative posix path exists in included or skipped
+  function checkCandidateRelPath(relCandidate: string): ResolveOutcome | undefined {
+    if (includedByRelPath.has(relCandidate)) {
+      return { kind: 'resolved-internal', resolvedPath: relCandidate };
+    }
+    const skippedEntry = skippedByRelPath.get(relCandidate);
+    if (skippedEntry) {
+      return { kind: 'excluded', reason: skippedEntry.reason };
+    }
+    return undefined;
   }
 
   // ------------------------------------------------------------------
@@ -362,9 +388,66 @@ export function resolveImport(
   const rm = resolved.resolvedModule;
 
   // ------------------------------------------------------------------
-  // 4. Resolution failed
+  // 4. Resolution failed in TypeScript resolver
   // ------------------------------------------------------------------
   if (!rm) {
+    // Check candidate relative resolution (e.g. for .vue / .svelte files)
+    if (isRelative(specifier)) {
+      const candidateAbs = path.resolve(path.dirname(fromFile), specifier);
+      const relDirect = toRelPosix(rootDir, candidateAbs);
+      if (relDirect) {
+        const directOutcome = checkCandidateRelPath(relDirect);
+        if (directOutcome) return directOutcome;
+
+        if (!path.extname(specifier)) {
+          if (isVueCompilerAvailable()) {
+            const outcomeVue = checkCandidateRelPath(relDirect + '.vue');
+            if (outcomeVue) return outcomeVue;
+          }
+          if (isSvelteCompilerAvailable()) {
+            const outcomeSvelte = checkCandidateRelPath(relDirect + '.svelte');
+            if (outcomeSvelte) return outcomeSvelte;
+          }
+        }
+      }
+    }
+
+    // Check candidate alias resolution (e.g. for @/components/App.vue)
+    const paths = compilerOptions.paths ?? {};
+    const baseUrl = compilerOptions.baseUrl ? path.resolve(rootDir, compilerOptions.baseUrl) : rootDir;
+    for (const [key, targets] of Object.entries(paths)) {
+      let matchedSuffix: string | undefined;
+      if (key === specifier) {
+        matchedSuffix = '';
+      } else if (key.endsWith('/*')) {
+        const prefix = key.slice(0, -2);
+        if (specifier.startsWith(prefix + '/')) {
+          matchedSuffix = specifier.slice(prefix.length + 1);
+        }
+      }
+      if (matchedSuffix !== undefined) {
+        for (const target of targets) {
+          const targetSub = target.replace('*', matchedSuffix);
+          const targetAbs = path.resolve(baseUrl, targetSub);
+          const relTarget = toRelPosix(rootDir, targetAbs);
+          if (relTarget) {
+            const aliasOutcome = checkCandidateRelPath(relTarget);
+            if (aliasOutcome) return aliasOutcome;
+            if (!path.extname(targetSub)) {
+              if (isVueCompilerAvailable()) {
+                const outcomeVue = checkCandidateRelPath(relTarget + '.vue');
+                if (outcomeVue) return outcomeVue;
+              }
+              if (isSvelteCompilerAvailable()) {
+                const outcomeSvelte = checkCandidateRelPath(relTarget + '.svelte');
+                if (outcomeSvelte) return outcomeSvelte;
+              }
+            }
+          }
+        }
+      }
+    }
+
     // Distinguish between alias-unmatched and file-not-found.
     if (isLikelyAlias(specifier, compilerOptions)) {
       return { kind: 'unresolved', reason: 'alias-unmatched' };
@@ -372,7 +455,6 @@ export function resolveImport(
     if (isRelative(specifier)) {
       return { kind: 'unresolved', reason: 'file-not-found' };
     }
-    // Could be a bare package not installed or a non-configured alias.
     return { kind: 'unresolved', reason: 'file-not-found' };
   }
 
@@ -389,7 +471,7 @@ export function resolveImport(
   // 6. Check for unsupported extension on the resolved file
   // ------------------------------------------------------------------
   const resolvedExt = path.extname(resolvedAbs).toLowerCase();
-  if (resolvedExt && UNSUPPORTED_EXTENSIONS.has(resolvedExt)) {
+  if (resolvedExt && isUnsupportedExtension(resolvedExt)) {
     return { kind: 'unresolved', reason: 'unsupported-extension' };
   }
 
@@ -414,7 +496,5 @@ export function resolveImport(
     return { kind: 'excluded', reason: skippedEntry.reason };
   }
 
-  // The file exists on disk (TS resolved it) but wasn't in our walk results.
-  // This can happen if the file was added after the walk – treat as unresolved.
   return { kind: 'unresolved', reason: 'file-not-found' };
 }

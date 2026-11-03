@@ -18,7 +18,7 @@ import {
   type Edge,
   type SkippedFile,
 } from './contract.js';
-import { noneAdapter, type Adapter, type FsView } from './adapter.js';
+import { noneAdapter, detectAdapter, type Adapter, type FsView } from './adapter.js';
 import { fileId } from './id.js';
 
 // ---------------------------------------------------------------------------
@@ -33,8 +33,8 @@ export interface ProgressReport {
 
 export interface AnalyzeOptions {
   /**
-   * Adapter to use.  Defaults to the 'none' fallback.
-   * Pass a custom adapter to enable framework-specific classification.
+   * Adapter to use. Defaults to automatic detection.
+   * Pass a custom adapter to override detection.
    */
   adapter?: Adapter;
   /**
@@ -91,8 +91,8 @@ function makeFsView(rootDir: string): FsView {
  * Returns a fully-validated `AnalysisResult` that passes parseAnalysisResult.
  */
 export function analyze(rootDir: string, options: AnalyzeOptions = {}): AnalysisResult {
-  const adapter = options.adapter ?? noneAdapter;
   const fsView = makeFsView(rootDir);
+  const adapter = options.adapter ?? detectAdapter(fsView);
 
   // ── 1. Walk ──────────────────────────────────────────────────────────────
   options.onProgress?.({ phase: 'Scanning workspace' });
@@ -119,8 +119,9 @@ export function analyze(rootDir: string, options: AnalyzeOptions = {}): Analysis
   const files: FileNode[] = sortedIncluded.map((walkedFile) => {
     const m = metrics.get(walkedFile.path) ?? { fanIn: 0, fanOut: 0 };
 
-    // Adapter classification (null = no opinion → category stays null).
-    const classification = adapter.classify(walkedFile.path);
+    // Adapter classification (falls back to generic conventions if adapter has no opinion).
+    const classification =
+      adapter.classify(walkedFile.path) ?? noneAdapter.classify(walkedFile.path);
     const isEntryPoint = entryPaths.has(walkedFile.path);
 
     const category: string | null = classification?.category ?? null;
@@ -173,9 +174,12 @@ export function analyze(rootDir: string, options: AnalyzeOptions = {}): Analysis
 
   const stats = { found, parsed, skipped: skippedCount };
 
-  // ── 8. Assemble and validate ──────────────────────────────────────────────
+  // ── 8. Routes ─────────────────────────────────────────────────────────────
+  const routes = adapter.routes?.(fsView) ?? [];
+
+  // ── 9. Assemble and validate ──────────────────────────────────────────────
   const raw: AnalysisResult = {
-    schemaVersion: 1,
+    schemaVersion: 2,
     root: rootDir.replace(/\\/g, '/'),
     framework: adapter.id,
     files,
@@ -183,6 +187,7 @@ export function analyze(rootDir: string, options: AnalyzeOptions = {}): Analysis
     coverage,
     stats,
     skipped: skippedList,
+    routes,
   };
 
   // parseAnalysisResult throws on schema violations, acting as a final guard.

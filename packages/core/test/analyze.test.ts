@@ -193,10 +193,10 @@ describe('analyze()', () => {
     expect(() => parseAnalysisResult(result)).not.toThrow();
   });
 
-  it('schemaVersion is 1', () => {
+  it('schemaVersion is 2', () => {
     buildBasicFixture(tmpDir);
     const result = analyze(tmpDir);
-    expect(result.schemaVersion).toBe(1);
+    expect(result.schemaVersion).toBe(2);
   });
 
   it('framework is "none" by default', () => {

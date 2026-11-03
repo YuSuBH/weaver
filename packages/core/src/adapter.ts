@@ -5,10 +5,14 @@
  * which files are entry points, how to classify files, and (optionally) which
  * routes a framework exposes.
  *
- * Adapters MUST NOT import 'node:fs' directly.  Use FsView instead.
+ * Adapters MUST NOT import 'node:fs' directly. Use FsView instead.
  */
 
 import * as path from 'node:path';
+import type { Route } from './contract.js';
+import { BUILTIN_ADAPTERS } from './adapters/index.js';
+
+export type { Route };
 
 // ---------------------------------------------------------------------------
 // FsView – read-only filesystem abstraction
@@ -28,22 +32,11 @@ export interface FsView {
 }
 
 // ---------------------------------------------------------------------------
-// Route
-// ---------------------------------------------------------------------------
-
-export interface Route {
-  /** URL pattern, e.g. '/about', '/blog/[slug]'. */
-  pattern: string;
-  /** Posix-relative path to the file that handles this route. */
-  filePath: string;
-}
-
-// ---------------------------------------------------------------------------
 // Adapter interface
 // ---------------------------------------------------------------------------
 
 export interface Adapter {
-  /** Short machine-readable id, e.g. 'none', 'nextjs', 'vite'. */
+  /** Short machine-readable id, e.g. 'none', 'custom'. */
   readonly id: string;
 
   /**
@@ -79,7 +72,7 @@ export interface Adapter {
 /** Matches test / spec files by common filename conventions. */
 const TEST_RE = /(?:\.test\.|\.spec\.|__tests__[\\/])/;
 
-/** Matches config files: *.config.ts, *.config.js, vite.config.*, etc. */
+/** Matches config files: *.config.ts, *.config.js, etc. */
 const CONFIG_RE = /\.config\.[cm]?[jt]sx?$/;
 
 /** Matches type declaration files. */
@@ -99,7 +92,7 @@ function basenameWithoutExt(filePath: string): string {
 // ---------------------------------------------------------------------------
 
 /**
- * The fallback adapter.  Detects nothing; classify() uses only generic
+ * The fallback adapter. Detects nothing; classify() uses only generic
  * filename conventions that apply to any JavaScript/TypeScript project.
  *
  * No framework-specific directories (pages/, app/, routes/, etc.) are
@@ -144,4 +137,21 @@ export const noneAdapter: Adapter = {
     // No opinion.
     return null;
   },
+
+  routes(_fs: FsView): Route[] {
+    return [];
+  },
 };
+
+/**
+ * Adapter selection: chooses the first adapter whose detect() returns true,
+ * otherwise falls back to noneAdapter.
+ */
+export function detectAdapter(fs: FsView, adapters: Adapter[] = BUILTIN_ADAPTERS): Adapter {
+  for (const adapter of adapters) {
+    if (adapter.detect(fs)) {
+      return adapter;
+    }
+  }
+  return noneAdapter;
+}

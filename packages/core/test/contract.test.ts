@@ -13,7 +13,7 @@ import {
 describe('AnalysisResult data contract', () => {
   it('serialises a hand-written AnalysisResult to JSON, parses it back, and asserts deep equality', () => {
     const validResult: AnalysisResult = {
-      schemaVersion: 1,
+      schemaVersion: 2,
       root: '/project/sample',
       framework: 'nextjs',
       files: [
@@ -39,17 +39,6 @@ describe('AnalysisResult data contract', () => {
           fanOut: 0,
           reachedByFramework: true,
         },
-        {
-          id: 'node-3',
-          path: 'package.json',
-          folder: '.',
-          category: null,
-          lines: 30,
-          hash: 'hash-abc-3',
-          fanIn: 0,
-          fanOut: 0,
-          reachedByFramework: false,
-        },
       ],
       edges: [
         {
@@ -58,38 +47,39 @@ describe('AnalysisResult data contract', () => {
           kind: 'import',
           typeOnly: false,
         },
+        {
+          from: 'node-1',
+          to: 'node-2',
+          kind: 'require',
+          typeOnly: false,
+        },
       ],
       coverage: {
-        resolvedInternal: 1,
-        external: 2,
+        resolvedInternal: 2,
+        external: 0,
         excluded: 0,
-        unresolved: 1,
+        unresolved: 0,
         reexports: {
           found: 0,
           resolved: 0,
         },
-        failures: [
-          {
-            reason: 'alias-unmatched',
-            count: 1,
-            examples: [
-              {
-                from: 'src/index.ts',
-                specifier: '@/components/Missing',
-              },
-            ],
-          },
-        ],
+        failures: [],
       },
       stats: {
-        found: 4,
-        parsed: 3,
+        found: 2,
+        parsed: 2,
         skipped: 1,
       },
       skipped: [
         {
           path: 'src/image.png',
           reason: 'unsupported file extension',
+        },
+      ],
+      routes: [
+        {
+          path: '/',
+          file: 'src/index.ts',
         },
       ],
     };
@@ -102,9 +92,31 @@ describe('AnalysisResult data contract', () => {
     expect(parsedFromString).toEqual(validResult);
   });
 
+  it('migrates a schemaVersion 1 object to schemaVersion 2', () => {
+    const v1Data = {
+      schemaVersion: 1,
+      root: '/project/sample',
+      framework: 'nextjs',
+      files: [],
+      edges: [],
+      coverage: {
+        resolvedInternal: 0,
+        external: 0,
+        excluded: 0,
+        unresolved: 0,
+        reexports: { found: 0, resolved: 0 },
+        failures: [],
+      },
+      stats: { found: 0, parsed: 0, skipped: 0 },
+      skipped: [],
+    };
+    const parsed = parseAnalysisResult(v1Data);
+    expect(parsed.schemaVersion).toBe(2);
+  });
+
   it('rejects an object with a missing "folder" field', () => {
     const invalidData = {
-      schemaVersion: 1,
+      schemaVersion: 2,
       root: '/project/sample',
       framework: 'vanilla',
       files: [
@@ -136,13 +148,13 @@ describe('AnalysisResult data contract', () => {
     expect(() => parseAnalysisResult(invalidData)).toThrowError(/files\.0\.folder/);
   });
 
-  it('validates the fixtures/tiny.json fixture with 6 files', () => {
+  it('validates the fixtures/tiny.json fixture with 6 files (migrated to schemaVersion 2)', () => {
     // Look up fixtures/tiny.json from repository root
     const fixtureUrl = new URL('../../../fixtures/tiny.json', import.meta.url);
     const content = fs.readFileSync(fixtureUrl, 'utf8');
     const parsed = parseAnalysisResult(content);
 
-    expect(parsed.schemaVersion).toBe(1);
+    expect(parsed.schemaVersion).toBe(2);
     expect(parsed.files.length).toBe(6);
     expect(parsed.files.map((f) => f.folder)).toEqual([
       'src',
@@ -158,7 +170,7 @@ describe('AnalysisResult data contract', () => {
 
   it('rejects an object with an invalid schemaVersion', () => {
     const invalidVersion = {
-      schemaVersion: 2,
+      schemaVersion: 999,
       root: '/project',
       framework: 'react',
       files: [],
@@ -180,7 +192,7 @@ describe('AnalysisResult data contract', () => {
 
   it('rejects an invalid UnresolvedReason', () => {
     const invalidReason = {
-      schemaVersion: 1,
+      schemaVersion: 2,
       root: '/project',
       framework: 'react',
       files: [],

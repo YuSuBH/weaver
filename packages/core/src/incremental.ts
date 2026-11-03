@@ -35,7 +35,7 @@ import {
   type ResolverContext,
   type ResolveOutcome,
 } from './resolver.js';
-import { noneAdapter, type Adapter, type FsView } from './adapter.js';
+import { noneAdapter, detectAdapter, type Adapter, type FsView } from './adapter.js';
 import { fileId } from './id.js';
 
 // ---------------------------------------------------------------------------
@@ -191,7 +191,8 @@ export function analyzeIncremental(
     return analyze(rootDir, options);
   }
 
-  const adapter = options.adapter ?? noneAdapter;
+  const fsView = makeFsView(rootDir);
+  const adapter = options.adapter ?? detectAdapter(fsView);
   const maxBytes = options.maxFileBytes ?? MAX_FILE_BYTES;
 
   // Build maps from previous result
@@ -514,12 +515,12 @@ export function analyzeIncremental(
   };
 
   // Adapter classification
-  const fsView = makeFsView(rootDir);
   const entryPaths = new Set(adapter.entryPoints(fsView));
 
   const files: FileNode[] = currentIncluded.map((walkedFile) => {
     const m = metrics.get(walkedFile.path) ?? { fanIn: 0, fanOut: 0 };
-    const classification = adapter.classify(walkedFile.path);
+    const classification =
+      adapter.classify(walkedFile.path) ?? noneAdapter.classify(walkedFile.path);
     const isEntryPoint = entryPaths.has(walkedFile.path);
     const category: string | null = classification?.category ?? null;
     const reachedByFramework =
@@ -563,8 +564,10 @@ export function analyzeIncremental(
   const found = parsed + skippedCount;
   const stats = { found, parsed, skipped: skippedCount };
 
+  const routes = adapter.routes?.(fsView) ?? [];
+
   const raw: AnalysisResult = {
-    schemaVersion: 1,
+    schemaVersion: 2,
     root: normRootDir,
     framework: adapter.id,
     files,
@@ -572,6 +575,7 @@ export function analyzeIncremental(
     coverage,
     stats,
     skipped: skippedList,
+    routes,
   };
 
   return parseAnalysisResult(raw);

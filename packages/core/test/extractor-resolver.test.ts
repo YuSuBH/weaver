@@ -13,6 +13,7 @@ import { walkRepository } from '../src/walker.js';
 import { parseImports } from '../src/extractor.js';
 import { resolveImport, buildResolverContext } from '../src/resolver.js';
 import { buildGraph } from '../src/graph.js';
+import { setVueAvailableForTest } from '../src/sfc.js';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -234,14 +235,19 @@ describe('resolveImport', () => {
   });
 
   // -------------------------------------------------------------------------
-  it('.vue import → unresolved unsupported-extension', () => {
-    writeFile(tmpDir, 'src/index.ts', `import App from './App.vue';\n`);
+  it('.vue import → unresolved unsupported-extension (when vue compiler not available)', () => {
+    setVueAvailableForTest(false);
+    try {
+      writeFile(tmpDir, 'src/index.ts', `import App from './App.vue';\n`);
 
-    const { ctx } = setup(tmpDir);
-    const outcome = resolveImport('./App.vue', abs(tmpDir, 'src/index.ts'), ctx);
-    expect(outcome.kind).toBe('unresolved');
-    if (outcome.kind === 'unresolved') {
-      expect(outcome.reason).toBe('unsupported-extension');
+      const { ctx } = setup(tmpDir);
+      const outcome = resolveImport('./App.vue', abs(tmpDir, 'src/index.ts'), ctx);
+      expect(outcome.kind).toBe('unresolved');
+      if (outcome.kind === 'unresolved') {
+        expect(outcome.reason).toBe('unsupported-extension');
+      }
+    } finally {
+      setVueAvailableForTest(undefined);
     }
   });
 
@@ -448,17 +454,22 @@ describe('buildGraph', () => {
   });
 
   // -------------------------------------------------------------------------
-  it('records unsupported-extension for .vue imports', () => {
-    writeFile(tmpDir, 'src/index.ts', `import App from './App.vue';\n`);
+  it('records unsupported-extension for .vue imports (when vue compiler not available)', () => {
+    setVueAvailableForTest(false);
+    try {
+      writeFile(tmpDir, 'src/index.ts', `import App from './App.vue';\n`);
 
-    const walk = walkRepository(tmpDir);
-    const graph = buildGraph(tmpDir, walk);
+      const walk = walkRepository(tmpDir);
+      const graph = buildGraph(tmpDir, walk);
 
-    const failure = graph.coverage.failures.find(
-      (f) => f.reason === 'unsupported-extension',
-    );
-    expect(failure).toBeDefined();
-    expect(failure!.count).toBe(1);
+      const failure = graph.coverage.failures.find(
+        (f) => f.reason === 'unsupported-extension',
+      );
+      expect(failure).toBeDefined();
+      expect(failure!.count).toBe(1);
+    } finally {
+      setVueAvailableForTest(undefined);
+    }
   });
 
   // -------------------------------------------------------------------------

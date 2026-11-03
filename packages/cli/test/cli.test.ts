@@ -59,7 +59,7 @@ describe('CLI & Acceptance Suite', () => {
 
   describe('formatHumanReport', () => {
     const mockResult: AnalysisResult = {
-      schemaVersion: 1,
+      schemaVersion: 2,
       root: 'my-project',
       framework: 'react',
       stats: {
@@ -205,7 +205,7 @@ describe('CLI & Acceptance Suite', () => {
 
       const fileContent = fs.readFileSync(outFile, 'utf8');
       const parsed = JSON.parse(fileContent);
-      expect(parsed.schemaVersion).toBe(1);
+      expect(parsed.schemaVersion).toBe(2);
       expect(parsed.stats.found).toBeGreaterThan(0);
       // Keys are ordered
       const keys = Object.keys(parsed);
@@ -231,7 +231,7 @@ describe('CLI & Acceptance Suite', () => {
       expect(consoleLogSpy).not.toHaveBeenCalled();
 
       const parsed = JSON.parse(stdoutData);
-      expect(parsed.schemaVersion).toBe(1);
+      expect(parsed.schemaVersion).toBe(2);
       expect(parsed.root).toBe('packages/core');
       stdoutSpy.mockRestore();
     });
@@ -334,7 +334,7 @@ describe('CLI & Acceptance Suite', () => {
       expect(fs.existsSync(outFile)).toBe(true);
 
       const parsed = JSON.parse(stdoutData);
-      expect(parsed.schemaVersion).toBe(1);
+      expect(parsed.schemaVersion).toBe(2);
       stdoutSpy.mockRestore();
     });
 

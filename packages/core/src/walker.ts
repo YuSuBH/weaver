@@ -11,6 +11,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as crypto from 'node:crypto';
 import ignore, { type Ignore } from 'ignore';
+import { isVueCompilerAvailable, isSvelteCompilerAvailable } from './sfc.js';
 
 // ---------------------------------------------------------------------------
 // Public types
@@ -49,8 +50,8 @@ export interface WalkResult {
 // Constants
 // ---------------------------------------------------------------------------
 
-/** Source-file extensions that become graph nodes. */
-const SOURCE_EXTENSIONS = new Set([
+/** Base source-file extensions that become graph nodes. */
+const BASE_SOURCE_EXTENSIONS = new Set([
   '.ts',
   '.tsx',
   '.js',
@@ -81,6 +82,13 @@ const MAX_FILE_BYTES = 1_048_576;
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
+
+export function isSourceExtension(ext: string): boolean {
+  if (BASE_SOURCE_EXTENSIONS.has(ext)) return true;
+  if (ext === '.vue' && isVueCompilerAvailable()) return true;
+  if (ext === '.svelte' && isSvelteCompilerAvailable()) return true;
+  return false;
+}
 
 /** Convert an absolute path to a forward-slash path relative to rootDir. */
 function toPosixRelative(rootDir: string, absPath: string): string {
@@ -201,7 +209,7 @@ export function walkRepository(rootDir: string): WalkResult {
       const ext = path.extname(entry.name);
       const isDecl = isDeclarationFile(entry.name);
 
-      if (!SOURCE_EXTENSIONS.has(ext) && !isDecl) {
+      if (!isSourceExtension(ext) && !isDecl) {
         skipped.push({ path: relPath, reason: 'not-source-extension' });
         continue;
       }

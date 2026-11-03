@@ -101,9 +101,9 @@ export function repoSummary(result: AnalysisResult): RepoSummary {
     skippedCount: result.stats?.skipped ?? result.skipped?.length ?? 0,
     importCount: result.edges.length,
     unresolvedCount: result.coverage?.unresolved ?? 0,
-    routeCount: result.framework === 'none'
+    routeCount: result.routes ? result.routes.length : (result.framework === 'none'
       ? 0
-      : result.files.filter((file) => file.category === 'route').length,
+      : result.files.filter((file) => file.category === 'route').length),
     mostDependedOn: ranked,
     totalDependedOnCount: dependedOnAll.length,
     dependedOn: dependedOnAll.slice(0, 10).map(summaryFile),

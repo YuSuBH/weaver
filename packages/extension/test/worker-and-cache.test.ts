@@ -40,7 +40,7 @@ describe('CacheManager', () => {
 
   it('stores and retrieves AnalysisResult by root path', () => {
     const mockResult: AnalysisResult = {
-      schemaVersion: 1,
+      schemaVersion: 2,
       root: '/workspace/app',
       framework: 'none',
       files: [
@@ -91,7 +91,7 @@ describe('CacheManager', () => {
 
   it('clears all cached results', () => {
     const mockResult: AnalysisResult = {
-      schemaVersion: 1,
+      schemaVersion: 2,
       root: '/workspace/app',
       framework: 'none',
       files: [],

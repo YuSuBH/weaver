@@ -23,8 +23,16 @@ export const FileNodeSchema = z.object({
 });
 export type FileNode = z.infer<typeof FileNodeSchema>;
 
-export const EdgeKindSchema = z.enum(['import', 'reexport', 'dynamic']);
+export const EdgeKindSchema = z.enum(['import', 'reexport', 'dynamic', 'require']);
 export type EdgeKind = z.infer<typeof EdgeKindSchema>;
+
+export const RouteSchema = z.object({
+  path: z.string(),
+  file: z.string(),
+  pattern: z.string().optional(),
+  filePath: z.string().optional(),
+});
+export type Route = z.infer<typeof RouteSchema>;
 
 export const EdgeSchema = z.object({
   from: z.string(),
@@ -77,7 +85,7 @@ export const SkippedFileSchema = z.object({
 export type SkippedFile = z.infer<typeof SkippedFileSchema>;
 
 export const AnalysisResultSchema = z.object({
-  schemaVersion: z.literal(1),
+  schemaVersion: z.literal(2),
   root: z.string(),
   framework: z.string(),
   files: z.array(FileNodeSchema),
@@ -85,8 +93,25 @@ export const AnalysisResultSchema = z.object({
   coverage: CoverageSchema,
   stats: AnalysisStatsSchema,
   skipped: z.array(SkippedFileSchema),
+  routes: z.array(RouteSchema).optional(),
 });
 export type AnalysisResult = z.infer<typeof AnalysisResultSchema>;
+
+/**
+ * Migration from schemaVersion 1 to schemaVersion 2.
+ * Upgrades v1 files so they validate against schemaVersion 2.
+ */
+export function migrateV1ToV2(v1: unknown): unknown {
+  if (!v1 || typeof v1 !== 'object') return v1;
+  const obj = v1 as Record<string, unknown>;
+  if (obj.schemaVersion === 1) {
+    return {
+      ...obj,
+      schemaVersion: 2,
+    };
+  }
+  return v1;
+}
 
 /**
  * Validates unknown data against the AnalysisResult schema.
@@ -100,6 +125,10 @@ export function parseAnalysisResult(json: unknown): AnalysisResult {
     } catch (err) {
       throw new Error(`Failed to parse JSON string: ${err instanceof Error ? err.message : String(err)}`);
     }
+  }
+
+  if (data && typeof data === 'object' && (data as Record<string, unknown>).schemaVersion === 1) {
+    data = migrateV1ToV2(data);
   }
 
   const result = AnalysisResultSchema.safeParse(data);

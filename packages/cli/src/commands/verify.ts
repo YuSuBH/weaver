@@ -34,6 +34,7 @@ export function verifyCommand(filePath: string): number {
     import: 0,
     reexport: 0,
     dynamic: 0,
+    require: 0,
   };
   for (const edge of result.edges) {
     if (edge.kind in edgeCounts) {
@@ -44,7 +45,7 @@ export function verifyCommand(filePath: string): number {
   console.log(`OK: ${filePath} is valid AnalysisResult`);
   console.log(`  Files:            ${result.files.length} (found: ${result.stats.found}, parsed: ${result.stats.parsed}, skipped: ${result.stats.skipped})`);
   console.log(`  Distinct folders: ${distinctFolders}`);
-  console.log(`  Edges:            ${result.edges.length} (import: ${edgeCounts.import}, reexport: ${edgeCounts.reexport}, dynamic: ${edgeCounts.dynamic})`);
+  console.log(`  Edges:            ${result.edges.length} (import: ${edgeCounts.import}, reexport: ${edgeCounts.reexport}, dynamic: ${edgeCounts.dynamic}, require: ${edgeCounts.require})`);
   console.log(`  Coverage:         ${result.coverage.resolvedInternal} resolved internal, ${result.coverage.external} external, ${result.coverage.excluded} excluded, ${result.coverage.unresolved} unresolved`);
   console.log(`  Re-exports:       ${result.coverage.reexports.found} found, ${result.coverage.reexports.resolved} resolved`);
 

@@ -34,8 +34,8 @@ export class CacheManager {
       const raw = fs.readFileSync(file, 'utf8');
       const parsed = JSON.parse(raw);
 
-      // Check schemaVersion
-      if (parsed.schemaVersion !== 1) {
+      // Check schemaVersion (accepts 1 or 2, migrated by parseAnalysisResult)
+      if (parsed.schemaVersion !== 1 && parsed.schemaVersion !== 2) {
         return undefined;
       }
 

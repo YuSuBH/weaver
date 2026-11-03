@@ -4,6 +4,8 @@ export * from './extractor.js';
 export * from './resolver.js';
 export * from './graph.js';
 export * from './adapter.js';
+export * from './adapters/index.js';
+export * from './sfc.js';
 export * from './analyze.js';
 export * from './fold.js';
 export * from './protocol.js';

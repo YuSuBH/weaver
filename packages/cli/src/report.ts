@@ -54,6 +54,7 @@ export function formatHumanReport(result: AnalysisResult): string {
     import: 0,
     reexport: 0,
     dynamic: 0,
+    require: 0,
   };
   for (const edge of result.edges) {
     if (edge.kind in edgeCounts) {
@@ -64,6 +65,7 @@ export function formatHumanReport(result: AnalysisResult): string {
   lines.push(`  import:    ${edgeCounts.import}`);
   lines.push(`  reexport:  ${edgeCounts.reexport}`);
   lines.push(`  dynamic:   ${edgeCounts.dynamic}`);
+  lines.push(`  require:   ${edgeCounts.require}`);
   lines.push(`  Total:     ${result.edges.length}`);
   lines.push('');
 
