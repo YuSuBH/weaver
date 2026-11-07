@@ -10,12 +10,18 @@
     "depgraph": "tsx packages/cli/src/bin.ts",
     "acceptance": "tsx scripts/acceptance.ts",
     "print-fold": "tsx scripts/print-fold.ts",
-    "benchmark": "tsx scripts/benchmark.ts"
+    "benchmark": "tsx scripts/benchmark.ts",
+    "package": "pnpm build && pnpm --filter depgraph package",
+    "publish:vsce": "pnpm --filter depgraph publish:vsce",
+    "publish:ovsx": "pnpm --filter depgraph publish:ovsx",
+    "test:smoke": "pnpm --filter depgraph test:smoke"
   },
   "devDependencies": {
     "@depgraph/cli": "workspace:*",
     "@depgraph/core": "workspace:*",
     "@types/node": "^22.13.4",
+    "@vscode/vsce": "^4.1.0",
+    "ovsx": "^1.3.0",
     "tsx": "^4.23.15",
     "typescript": "^5.7.3",
     "vitest": "^3.0.7"

@@ -3,5 +3,8 @@ dist
 .pnpm-store
 *.log
 coverage
+.vscode-test
+*.vsix
 GLOBAL_RULES.md
+PHASE_REFERENCE.md
 major

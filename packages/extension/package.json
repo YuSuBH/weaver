@@ -1,11 +1,38 @@
 {
-  "name": "@depgraph/extension",
+  "name": "depgraph",
+  "displayName": "Dependency Graph",
+  "description": "Interactive architecture and file dependency graph for JavaScript and TypeScript projects",
   "version": "0.1.0",
-  "type": "commonjs",
-  "main": "./dist/extension.js",
+  "publisher": "depgraph",
+  "icon": "icon.png",
+  "galleryBanner": {
+    "color": "#1e1e2e",
+    "theme": "dark"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "keywords": [
+    "dependency-graph",
+    "dependencies",
+    "visualization",
+    "architecture",
+    "typescript",
+    "javascript",
+    "diagram",
+    "imports"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/depgraph/depgraph"
+  },
+  "license": "MIT",
   "engines": {
     "vscode": "^1.85.0"
   },
+  "type": "commonjs",
+  "main": "./dist/extension.js",
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": true
@@ -28,6 +55,14 @@
       {
         "command": "depgraph.clearCache",
         "title": "Dependency Graph: Clear Cache"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "depgraph.show",
+        "key": "ctrl+alt+d",
+        "mac": "cmd+alt+d",
+        "when": "!terminalFocus"
       }
     ],
     "menus": {
@@ -68,7 +103,11 @@
   },
   "scripts": {
     "build": "esbuild src/index.ts --bundle --platform=node --format=cjs --external:vscode --outfile=dist/extension.js && esbuild src/worker.ts --bundle --platform=node --format=cjs --outfile=dist/worker.js && node scripts/copy-webview.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "package": "vsce package --no-dependencies",
+    "publish:vsce": "vsce publish --no-dependencies",
+    "publish:ovsx": "ovsx publish --no-dependencies",
+    "test:smoke": "tsx test/smoke/runTest.ts"
   },
   "dependencies": {
     "@depgraph/core": "workspace:*"
@@ -76,6 +115,10 @@
   "devDependencies": {
     "@depgraph/webview": "workspace:*",
     "@types/vscode": "^1.85.0",
-    "esbuild": "^0.25.0"
+    "@vscode/test-electron": "^2.4.1",
+    "@vscode/vsce": "^4.1.0",
+    "esbuild": "^0.25.0",
+    "ovsx": "^1.3.0",
+    "tsx": "^4.23.15"
   }
 }
