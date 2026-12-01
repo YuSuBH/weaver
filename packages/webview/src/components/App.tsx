@@ -28,7 +28,7 @@ class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundarySta
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo): void {
-    console.error('[DepGraph Webview Render Error]:', error, errorInfo);
+    console.error('[Weaver Webview Render Error]:', error, errorInfo);
   }
 
   render(): React.ReactNode {

@@ -1,4 +1,4 @@
-import type { AnalysisResult } from '@depgraph/core';
+import type { AnalysisResult } from '@weaver/core';
 
 export interface WebviewPersistedState {
   expanded: string[];

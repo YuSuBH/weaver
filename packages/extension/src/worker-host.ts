@@ -1,7 +1,7 @@
 import * as path from 'node:path';
 import { Worker } from 'node:worker_threads';
 import * as vscode from 'vscode';
-import type { AnalysisResult } from '@depgraph/core';
+import type { AnalysisResult } from '@weaver/core';
 import type { WorkerRequest, WorkerResponse } from './worker';
 
 export interface WorkerProgress {

@@ -1,4 +1,4 @@
-import { computeInsights, dependencyChain, fileDetail, folderDetail, repoSummary, getFileType, blastRadius } from '@depgraph/core';
+import { computeInsights, dependencyChain, fileDetail, folderDetail, repoSummary, getFileType, blastRadius } from '@weaver/core';
 import { useMemo, useState } from 'react';
 import { useGraphStore } from '../state/store';
 import { categoryColour } from '../styles/palette';

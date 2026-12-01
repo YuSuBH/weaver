@@ -5,10 +5,10 @@ import * as path from 'node:path';
 import type * as vscode from 'vscode';
 import { AnalysisWorkerClient } from '../src/worker-host';
 import { CacheManager } from '../src/cache';
-import type { AnalysisResult } from '@depgraph/core';
+import type { AnalysisResult } from '@weaver/core';
 
 function makeTmpDir(): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'depgraph-ext-test-'));
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'weaver-ext-test-'));
 }
 
 function writeFile(base: string, rel: string, content: string): void {

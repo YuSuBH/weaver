@@ -11,8 +11,8 @@
 
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { parseAnalysisResult } from '@depgraph/core';
-import { foldDirectories, deriveCategories } from '@depgraph/core';
+import { parseAnalysisResult } from '@weaver/core';
+import { foldDirectories, deriveCategories } from '@weaver/core';
 
 const fixturePath = process.argv[2];
 if (!fixturePath) {

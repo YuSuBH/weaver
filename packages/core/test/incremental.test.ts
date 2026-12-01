@@ -6,7 +6,7 @@ import { analyze } from '../src/analyze.js';
 import { analyzeIncremental, clearFileCache } from '../src/incremental.js';
 
 function makeTmpDir(): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'depgraph-inc-'));
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'weaver-inc-'));
 }
 
 function writeFile(base: string, rel: string, content: string): void {

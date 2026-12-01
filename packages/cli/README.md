@@ -1,6 +1,6 @@
-# @depgraph/cli
+# @weaver/cli
 
-Command-line interface for the `depgraph` project dependency graph analyzer.
+Command-line interface for the `weaver` project dependency graph analyzer.
 
 ## Installation & Setup
 
@@ -11,19 +11,19 @@ From the monorepo root:
 pnpm build
 
 # Run CLI directly
-pnpm depgraph <command> [options]
+pnpm weaver <command> [options]
 
 # Or run via pnpm filter
-pnpm --filter @depgraph/cli depgraph <command> [options]
+pnpm --filter @weaver/cli weaver <command> [options]
 ```
 
 ## Commands
 
-### 1. `depgraph analyze <dir> [--out result.json] [--json]`
+### 1. `weaver analyze <dir> [--out result.json] [--json]`
 
 Analyzes a JavaScript/TypeScript project directory and produces dependency graph results.
 
-- Calls `analyze()` from `@depgraph/core`.
+- Calls `analyze()` from `@weaver/core`.
 - Default: Prints a human-readable report to stdout.
 - `--out <file>`: Writes the validated `AnalysisResult` JSON to the specified file (formatted with 2-space indentation and stable, alphabetical key order).
 - `--json`: Prints the `AnalysisResult` JSON directly to stdout instead of the human report.
@@ -45,18 +45,18 @@ The human report includes:
 
 ```bash
 # Analyze and display human report
-pnpm depgraph analyze packages/core
+pnpm weaver analyze packages/core
 
 # Analyze, write result JSON to a file, and display human report
-pnpm depgraph analyze packages/core --out result.json
+pnpm weaver analyze packages/core --out result.json
 
 # Analyze and print JSON directly to stdout (useful for piping)
-pnpm depgraph analyze packages/core --json
+pnpm weaver analyze packages/core --json
 ```
 
 ---
 
-### 2. `depgraph verify <result.json>`
+### 2. `weaver verify <result.json>`
 
 Reads an analysis result JSON file, validates it against `AnalysisResultSchema` using `parseAnalysisResult()`, and prints `OK` plus summary counts.
 
@@ -67,7 +67,7 @@ This serves as the *"write it, read it back, types hold"* contract verification 
 #### Example
 
 ```bash
-pnpm depgraph verify fixtures/tiny.json
+pnpm weaver verify fixtures/tiny.json
 ```
 
 Output:

@@ -20,7 +20,7 @@ import { setVueAvailableForTest } from '../src/sfc.js';
 // ---------------------------------------------------------------------------
 
 function makeTmpDir(): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'depgraph-1b-'));
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'weaver-1b-'));
 }
 
 function writeFile(base: string, rel: string, content: string): void {

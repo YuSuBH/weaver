@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { useGraphStore } from '../src/state/store';
-import type { AnalysisResult } from '@depgraph/core';
+import type { AnalysisResult } from '@weaver/core';
 
 const result: AnalysisResult = {
   schemaVersion: 1,

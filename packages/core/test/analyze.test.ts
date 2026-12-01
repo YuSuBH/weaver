@@ -16,7 +16,7 @@ import type { Adapter, FsView } from '../src/adapter.js';
 // ---------------------------------------------------------------------------
 
 function makeTmpDir(): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'depgraph-1c-'));
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'weaver-1c-'));
 }
 
 function writeFile(base: string, rel: string, content: string): void {

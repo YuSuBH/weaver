@@ -2,11 +2,11 @@ import { analyzeCommand } from './commands/analyze.js';
 import { verifyCommand } from './commands/verify.js';
 
 export function printHelp(): void {
-  console.log(`depgraph - JavaScript/TypeScript Project Dependency Graph Analyzer
+  console.log(`weaver - JavaScript/TypeScript Project Dependency Graph Analyzer
 
 Usage:
-  depgraph analyze <dir> [--out result.json] [--json]
-  depgraph verify <result.json>
+  weaver analyze <dir> [--out result.json] [--json]
+  weaver verify <result.json>
 
 Commands:
   analyze <dir>          Analyze a project directory and produce graph results

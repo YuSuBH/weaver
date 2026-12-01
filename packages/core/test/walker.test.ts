@@ -22,7 +22,7 @@ import { walkRepository } from '../src/walker.js';
  * cleanup automatically.
  */
 function makeTmpDir(): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'depgraph-walker-test-'));
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'weaver-walker-test-'));
 }
 
 /**

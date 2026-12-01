@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as crypto from 'node:crypto';
 import * as vscode from 'vscode';
-import { parseAnalysisResult, type AnalysisResult } from '@depgraph/core';
+import { parseAnalysisResult, type AnalysisResult } from '@weaver/core';
 
 export class CacheManager {
   private readonly storageUri: vscode.Uri;

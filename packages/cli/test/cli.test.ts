@@ -9,13 +9,13 @@ import {
   verifyCommand,
   runCli,
 } from '../src/index.js';
-import type { AnalysisResult } from '@depgraph/core';
+import type { AnalysisResult } from '@weaver/core';
 
 describe('CLI & Acceptance Suite', () => {
   let tempDir: string;
 
   beforeEach(() => {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'depgraph-cli-test-'));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'weaver-cli-test-'));
   });
 
   afterEach(() => {

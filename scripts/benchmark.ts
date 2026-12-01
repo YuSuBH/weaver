@@ -1,5 +1,5 @@
 /**
- * Benchmark script for depgraph Phase 8.
+ * Benchmark script for weaver Phase 8.
  *
  * Generates a synthetic repository of 5,000 files, then measures:
  * 1. Cold analysis time (full analyze)
@@ -90,7 +90,7 @@ function generateSyntheticRepo(targetDir: string): void {
 }
 
 async function runBenchmark(): Promise<void> {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'depgraph-benchmark-'));
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'weaver-benchmark-'));
 
   try {
     generateSyntheticRepo(tmpDir);

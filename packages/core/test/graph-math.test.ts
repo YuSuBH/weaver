@@ -92,7 +92,7 @@ describe('computeInsights', () => {
   });
 
   it('excludes package.json targets and tsconfig files entries from unimported', () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'depgraph-insights-'));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'weaver-insights-'));
     try {
       fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ main: './src/start.js' }), 'utf8');
       fs.writeFileSync(path.join(root, 'tsconfig.json'), JSON.stringify({ files: ['./src/declared.ts'] }), 'utf8');

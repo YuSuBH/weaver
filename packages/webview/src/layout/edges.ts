@@ -1,4 +1,4 @@
-import type { FileNode, Edge, FoldedGraph } from '@depgraph/core';
+import type { FileNode, Edge, FoldedGraph } from '@weaver/core';
 
 export const MAX_VISIBLE_ROWS = 14;
 

@@ -1,5 +1,5 @@
 {
-  "name": "@depgraph/webview",
+  "name": "@weaver/webview",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -11,7 +11,7 @@
     "check-graph": "tsx scripts/check-graph.ts"
   },
   "dependencies": {
-    "@depgraph/core": "workspace:*",
+    "@weaver/core": "workspace:*",
     "@xyflow/react": "^12.6.4",
     "elkjs": "^0.9.3",
     "react": "^19.1.0",

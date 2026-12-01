@@ -1,4 +1,4 @@
-import type { FoldedGraph } from '@depgraph/core';
+import type { FoldedGraph } from '@weaver/core';
 
 /** Position and size of a laid-out node. */
 export interface LayoutNode {

@@ -1,4 +1,4 @@
-import type { AnalysisResult } from '@depgraph/core';
+import type { AnalysisResult } from '@weaver/core';
 import type { DataSource, WebviewPersistedState } from './data-source';
 import fixture from '../../fixtures/big-repo.json';
 
@@ -14,7 +14,7 @@ export class FixtureSource implements DataSource {
   }
 
   openFile(path: string): void {
-    console.info(`[depgraph] openFile: ${path}`);
+    console.info(`[weaver] openFile: ${path}`);
   }
 
   getState(): WebviewPersistedState | undefined {

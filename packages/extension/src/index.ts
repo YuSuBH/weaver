@@ -2,12 +2,12 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { randomBytes } from 'node:crypto';
 import * as vscode from 'vscode';
-import type { AnalysisResult, WebviewToHostMessage } from '@depgraph/core';
+import type { AnalysisResult, WebviewToHostMessage } from '@weaver/core';
 import { AnalysisWorkerClient, type WorkerProgress } from './worker-host';
 import { CacheManager } from './cache';
 import { WorkspaceWatcher } from './watcher';
 import { getSettings } from './settings';
-import { DepgraphPanelSerializer } from './serializer';
+import { WeaverPanelSerializer } from './serializer';
 
 let panel: vscode.WebviewPanel | undefined;
 let currentRoot: string | undefined;
@@ -140,7 +140,7 @@ function showPanel(context: vscode.ExtensionContext, result: AnalysisResult): vo
   } else {
     const webviewRoot = vscode.Uri.joinPath(context.extensionUri, 'dist', 'webview');
     // Notice: retainContextWhenHidden is intentionally FALSE to be retainContextWhenHidden-free
-    panel = vscode.window.createWebviewPanel('depgraph', 'Dependency Graph', vscode.ViewColumn.Active, {
+    panel = vscode.window.createWebviewPanel('weaver', 'Weaver', vscode.ViewColumn.Active, {
       enableScripts: true,
       retainContextWhenHidden: false,
       localResourceRoots: [webviewRoot],
@@ -244,11 +244,11 @@ export function activate(context: vscode.ExtensionContext): void {
         await panel.webview.postMessage({ type: 'update', result: newResult });
       }
     } catch (err) {
-      console.error('[depgraph watcher] incremental update failed:', err);
+      console.error('[weaver watcher] incremental update failed:', err);
     }
   });
 
-  const serializer = new DepgraphPanelSerializer({
+  const serializer = new WeaverPanelSerializer({
     restoreWebviewPanel: async (webviewPanel) => {
       panel = webviewPanel;
       setupPanelListeners(context, panel);
@@ -272,34 +272,34 @@ export function activate(context: vscode.ExtensionContext): void {
   });
 
   const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
-  status.text = 'Dep Graph';
-  status.command = 'depgraph.show';
-  status.tooltip = 'Show Dependency Graph';
+  status.text = 'Weaver';
+  status.command = 'weaver.show';
+  status.tooltip = 'Show Weaver Dependency Graph';
   status.show();
 
   context.subscriptions.push(
     status,
     watcher,
-    vscode.window.registerWebviewPanelSerializer('depgraph', serializer),
-    vscode.commands.registerCommand('depgraph.show', (uri?: vscode.Uri) => analyzeAndShow(context, uri)),
-    vscode.commands.registerCommand('depgraph.showHere', (uri?: vscode.Uri) => analyzeAndShow(context, uri)),
-    vscode.commands.registerCommand('depgraph.refresh', () =>
+    vscode.window.registerWebviewPanelSerializer('weaver', serializer),
+    vscode.commands.registerCommand('weaver.show', (uri?: vscode.Uri) => analyzeAndShow(context, uri)),
+    vscode.commands.registerCommand('weaver.showHere', (uri?: vscode.Uri) => analyzeAndShow(context, uri)),
+    vscode.commands.registerCommand('weaver.refresh', () =>
       analyzeAndShow(context, currentRoot ? vscode.Uri.file(currentRoot) : undefined),
     ),
-    vscode.commands.registerCommand('depgraph.clearCache', () => {
+    vscode.commands.registerCommand('weaver.clearCache', () => {
       cacheManager?.clear();
-      void vscode.window.showInformationMessage('Dependency graph cache cleared.');
+      void vscode.window.showInformationMessage('Weaver cache cleared.');
     }),
     vscode.window.onDidChangeActiveTextEditor(revealActiveEditor),
     vscode.workspace.onDidChangeConfiguration((e) => {
-      if (e.affectsConfiguration('depgraph.foldTarget')) {
+      if (e.affectsConfiguration('weaver.foldTarget')) {
         const { foldTarget } = getSettings();
         if (panel) {
           void panel.webview.postMessage({ type: 'setFoldTarget', foldTarget });
         }
       } else if (
-        e.affectsConfiguration('depgraph.maxFileSizeKB') ||
-        e.affectsConfiguration('depgraph.extraIgnoreGlobs')
+        e.affectsConfiguration('weaver.maxFileSizeKB') ||
+        e.affectsConfiguration('weaver.extraIgnoreGlobs')
       ) {
         if (currentRoot) {
           void analyzeAndShow(context, vscode.Uri.file(currentRoot));

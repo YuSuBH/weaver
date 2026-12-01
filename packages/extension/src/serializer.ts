@@ -4,7 +4,7 @@ export interface PanelRestoreHandler {
   restoreWebviewPanel(panel: vscode.WebviewPanel, state: unknown): Promise<void>;
 }
 
-export class DepgraphPanelSerializer implements vscode.WebviewPanelSerializer {
+export class WeaverPanelSerializer implements vscode.WebviewPanelSerializer {
   private handler: PanelRestoreHandler;
 
   constructor(handler: PanelRestoreHandler) {

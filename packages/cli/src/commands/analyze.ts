@@ -1,6 +1,6 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { analyze, type AnalysisResult } from '@depgraph/core';
+import { analyze, type AnalysisResult } from '@weaver/core';
 import { formatHumanReport } from '../report.js';
 import { stableStringify } from '../json.js';
 
@@ -10,7 +10,7 @@ export interface AnalyzeCommandOptions {
 }
 
 /**
- * Executes the `depgraph analyze` command.
+ * Executes the `weaver analyze` command.
  *
  * Returns exit code 0 on success, 1 on error.
  */

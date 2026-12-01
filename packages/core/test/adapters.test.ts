@@ -40,7 +40,7 @@ describe('Phase 9A: Adapters & Require & SFC', () => {
     let tmpDir: string;
 
     beforeEach(() => {
-      tmpDir = makeTmpDir('depgraph-require-');
+      tmpDir = makeTmpDir('weaver-require-');
     });
 
     afterEach(() => {
@@ -91,7 +91,7 @@ describe('Phase 9A: Adapters & Require & SFC', () => {
     let tmpDir: string;
 
     beforeEach(() => {
-      tmpDir = makeTmpDir('depgraph-sfc-');
+      tmpDir = makeTmpDir('weaver-sfc-');
       setVueAvailableForTest(undefined);
       setSvelteAvailableForTest(undefined);
     });

@@ -1,9 +1,9 @@
 {
-  "name": "depgraph",
-  "displayName": "Dependency Graph",
+  "name": "weaver",
+  "displayName": "Weaver",
   "description": "Interactive architecture and file dependency graph for JavaScript and TypeScript projects",
   "version": "0.1.0",
-  "publisher": "depgraph",
+  "publisher": "YuSuBH",
   "icon": "icon.png",
   "galleryBanner": {
     "color": "#1e1e2e",
@@ -25,7 +25,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/depgraph/depgraph"
+    "url": "https://github.com/weaver/weaver"
   },
   "license": "MIT",
   "engines": {
@@ -41,25 +41,25 @@
   "contributes": {
     "commands": [
       {
-        "command": "depgraph.show",
-        "title": "Dependency Graph: Show"
+        "command": "weaver.show",
+        "title": "Weaver: Show"
       },
       {
-        "command": "depgraph.refresh",
-        "title": "Dependency Graph: Refresh"
+        "command": "weaver.refresh",
+        "title": "Weaver: Refresh"
       },
       {
-        "command": "depgraph.showHere",
-        "title": "Show Dependency Graph Here"
+        "command": "weaver.showHere",
+        "title": "Show Weaver Graph Here"
       },
       {
-        "command": "depgraph.clearCache",
-        "title": "Dependency Graph: Clear Cache"
+        "command": "weaver.clearCache",
+        "title": "Weaver: Clear Cache"
       }
     ],
     "keybindings": [
       {
-        "command": "depgraph.show",
+        "command": "weaver.show",
         "key": "ctrl+alt+d",
         "mac": "cmd+alt+d",
         "when": "!terminalFocus"
@@ -68,22 +68,22 @@
     "menus": {
       "explorer/context": [
         {
-          "command": "depgraph.showHere",
+          "command": "weaver.showHere",
           "when": "explorerResourceIsFolder",
           "group": "navigation"
         }
       ]
     },
     "configuration": {
-      "title": "Dependency Graph",
+      "title": "Weaver",
       "properties": {
-        "depgraph.maxFileSizeKB": {
+        "weaver.maxFileSizeKB": {
           "type": "integer",
           "default": 1024,
           "minimum": 1,
           "description": "Maximum file size in KB to analyze as a graph node."
         },
-        "depgraph.extraIgnoreGlobs": {
+        "weaver.extraIgnoreGlobs": {
           "type": "array",
           "items": {
             "type": "string"
@@ -91,7 +91,7 @@
           "default": [],
           "description": "Additional path fragments or globs to ignore during dependency graph analysis."
         },
-        "depgraph.foldTarget": {
+        "weaver.foldTarget": {
           "type": "integer",
           "default": 24,
           "minimum": 8,
@@ -110,10 +110,10 @@
     "test:smoke": "tsx test/smoke/runTest.ts"
   },
   "dependencies": {
-    "@depgraph/core": "workspace:*"
+    "@weaver/core": "workspace:*"
   },
   "devDependencies": {
-    "@depgraph/webview": "workspace:*",
+    "@weaver/webview": "workspace:*",
     "@types/vscode": "^1.85.0",
     "@vscode/test-electron": "^2.4.1",
     "@vscode/vsce": "^4.1.0",

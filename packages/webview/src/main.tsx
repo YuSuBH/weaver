@@ -11,7 +11,7 @@ try {
     ? new HostSource()
     : new FixtureSource();
 } catch (err) {
-  console.error('[depgraph] Failed to initialize HostSource, falling back to FixtureSource:', err);
+  console.error('[weaver] Failed to initialize HostSource, falling back to FixtureSource:', err);
   dataSource = new FixtureSource();
 }
 
@@ -23,5 +23,5 @@ if (rootEl) {
     </StrictMode>,
   );
 } else {
-  console.error('[depgraph] #root element not found in DOM');
+  console.error('[weaver] #root element not found in DOM');
 }

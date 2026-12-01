@@ -10,16 +10,16 @@ import {
   buildResolverContext,
   walkRepository,
   type AnalysisResult,
-} from '@depgraph/core';
+} from '@weaver/core';
 import { stableStringify } from '../packages/cli/src/json.js';
 
 /**
- * Acceptance test suite for depgraph.
+ * Acceptance test suite for weaver.
  *
  * Runs checks a through e on the specified target directory.
  */
 function runAcceptance(targetDir: string): boolean {
-  console.log(`Running depgraph acceptance checks on: ${targetDir}\n`);
+  console.log(`Running weaver acceptance checks on: ${targetDir}\n`);
 
   if (!fs.existsSync(targetDir)) {
     console.error(`Error: Directory not found: "${targetDir}"`);
@@ -208,7 +208,7 @@ function runAcceptance(targetDir: string): boolean {
       console.log('[FAIL] Check d: could not find suitable candidate file with exactly 1 incoming import.');
       allPassed = false;
     } else {
-      const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'depgraph-acceptance-'));
+      const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'weaver-acceptance-'));
       try {
         // Copy target repo to temp dir
         fs.cpSync(targetDir, tempDir, {
@@ -270,7 +270,7 @@ function runAcceptance(targetDir: string): boolean {
   // Check e: round trip: write JSON, read back, parseAnalysisResult succeeds,
   // deep-equal to the original
   // ---------------------------------------------------------------------------
-  const tempJsonFile = path.join(os.tmpdir(), `depgraph-roundtrip-${Date.now()}.json`);
+  const tempJsonFile = path.join(os.tmpdir(), `weaver-roundtrip-${Date.now()}.json`);
   try {
     const serialized = stableStringify(result, 2);
     fs.writeFileSync(tempJsonFile, serialized, 'utf8');

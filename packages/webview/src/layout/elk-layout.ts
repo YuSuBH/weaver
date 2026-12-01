@@ -1,7 +1,7 @@
 import ELK from "elkjs/lib/elk.bundled.js";
 import type { ElkNode, ElkExtendedEdge } from "elkjs/lib/elk.bundled.js";
-import { nodeHeight, measureLabelWidth } from "@depgraph/core";
-import type { FoldedGraph } from "@depgraph/core";
+import { nodeHeight, measureLabelWidth } from "@weaver/core";
+import type { FoldedGraph } from "@weaver/core";
 import type {
   LayoutEngine,
   LayoutResult,

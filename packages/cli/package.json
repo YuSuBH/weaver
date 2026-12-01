@@ -1,5 +1,5 @@
 {
-  "name": "@depgraph/cli",
+  "name": "@weaver/cli",
   "version": "0.1.0",
   "type": "module",
   "main": "./dist/index.js",
@@ -11,15 +11,15 @@
     }
   },
   "bin": {
-    "depgraph": "./dist/bin.js"
+    "weaver": "./dist/bin.js"
   },
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
-    "depgraph": "tsx src/bin.ts",
+    "weaver": "tsx src/bin.ts",
     "start": "tsx src/bin.ts"
   },
   "dependencies": {
-    "@depgraph/core": "workspace:*"
+    "@weaver/core": "workspace:*"
   }
 }

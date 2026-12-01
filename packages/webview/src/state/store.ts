@@ -1,7 +1,7 @@
 import { create } from 'zustand';
-import type { AnalysisResult } from '@depgraph/core';
-import { foldDirectories, deriveFileTypeCategories } from '@depgraph/core';
-import type { FoldedGraph } from '@depgraph/core';
+import type { AnalysisResult } from '@weaver/core';
+import { foldDirectories, deriveFileTypeCategories } from '@weaver/core';
+import type { FoldedGraph } from '@weaver/core';
 import type { WebviewPersistedState } from '../sources/data-source';
 
 export interface CategoryInfo {

@@ -1,4 +1,4 @@
-import type { AnalysisResult, EdgeKind } from '@depgraph/core';
+import type { AnalysisResult, EdgeKind } from '@weaver/core';
 
 /**
  * Formats an AnalysisResult into the human-readable CLI report.

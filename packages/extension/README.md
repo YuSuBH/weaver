@@ -1,6 +1,6 @@
-# Dependency Graph (`depgraph`)
+# Dependency Graph (`weaver`)
 
-[![Visual Studio Marketplace Version](https://img.shields.io/visual-studio-marketplace/v/depgraph.depgraph.svg)](https://marketplace.visualstudio.com/items?itemName=depgraph.depgraph)
+[![Visual Studio Marketplace Version](https://img.shields.io/visual-studio-marketplace/v/weaver.weaver.svg)](https://marketplace.visualstudio.com/items?itemName=weaver.weaver)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 An interactive, high-performance architecture and file dependency graph for JavaScript and TypeScript projects inside VS Code.
@@ -27,13 +27,13 @@ Visualize module relationships, detect circular dependencies, calculate blast ra
 <!-- Screenshot Placeholder: Overview -->
 > **Graph Overview Canvas**
 >
-> ![Dependency Graph Overview](https://raw.githubusercontent.com/depgraph/depgraph/main/packages/extension/assets/screenshot-overview.png)
+> ![Dependency Graph Overview](https://raw.githubusercontent.com/weaver/weaver/main/packages/extension/assets/screenshot-overview.png)
 > *(Interactive dependency graph showing folded directories and inter-module edges)*
 
 <!-- Screenshot Placeholder: Drilldown & Cycles -->
 > **Folder Expansion & Circular Dependency Highlighting**
 >
-> ![Expanded Panels and Cycles](https://raw.githubusercontent.com/depgraph/depgraph/main/packages/extension/assets/screenshot-detail.png)
+> ![Expanded Panels and Cycles](https://raw.githubusercontent.com/weaver/weaver/main/packages/extension/assets/screenshot-detail.png)
 > *(Expanded directory panel with file-level metrics, fan-in/fan-out counts, and cycle tracing)*
 
 ---
@@ -44,10 +44,10 @@ Access these commands from the Command Palette (`Ctrl+Shift+P` / `Cmd+Shift+P`):
 
 | Command | Title | Description |
 | :--- | :--- | :--- |
-| `depgraph.show` | **Dependency Graph: Show** | Analyzes the current workspace folder and opens the interactive graph panel. |
-| `depgraph.refresh` | **Dependency Graph: Refresh** | Re-analyzes the workspace and refreshes the current graph view. |
-| `depgraph.showHere` | **Show Dependency Graph Here** | Analyzes a specific directory selected from the VS Code Explorer context menu. |
-| `depgraph.clearCache` | **Dependency Graph: Clear Cache** | Clears the `.depgraph/cache.json` disk cache for cold re-indexing. |
+| `weaver.show` | **Dependency Graph: Show** | Analyzes the current workspace folder and opens the interactive graph panel. |
+| `weaver.refresh` | **Dependency Graph: Refresh** | Re-analyzes the workspace and refreshes the current graph view. |
+| `weaver.showHere` | **Show Dependency Graph Here** | Analyzes a specific directory selected from the VS Code Explorer context menu. |
+| `weaver.clearCache` | **Dependency Graph: Clear Cache** | Clears the `.weaver/cache.json` disk cache for cold re-indexing. |
 
 ---
 
@@ -55,14 +55,14 @@ Access these commands from the Command Palette (`Ctrl+Shift+P` / `Cmd+Shift+P`):
 
 | Shortcut (Win / Linux) | Shortcut (macOS) | Action | When |
 | :--- | :--- | :--- | :--- |
-| <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>D</kbd> | <kbd>Cmd</kbd> + <kbd>Alt</kbd> + <kbd>D</kbd> | `depgraph.show` | `!terminalFocus` |
+| <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>D</kbd> | <kbd>Cmd</kbd> + <kbd>Alt</kbd> + <kbd>D</kbd> | `weaver.show` | `!terminalFocus` |
 
 ### Customizing Shortcuts
 The default keybinding `Ctrl+Alt+D` (`Cmd+Alt+D` on macOS) does not clash with standard VS Code shortcuts and is guarded by `!terminalFocus` to prevent accidental triggers in the integrated terminal.
 
 You can customize this keybinding anytime:
 1. Open **Keyboard Shortcuts** (`Ctrl+K Ctrl+S` or `Cmd+K Cmd+S`).
-2. Search for `Dependency Graph: Show` or `depgraph.show`.
+2. Search for `Dependency Graph: Show` or `weaver.show`.
 3. Click the edit icon to assign your preferred keybinding (e.g. `Ctrl+K D` or chord of your choice).
 
 ---
@@ -73,9 +73,9 @@ Customize the extension via VS Code Settings (`Ctrl+,` or `Cmd+,`), search for `
 
 | Setting | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `depgraph.maxFileSizeKB` | `integer` | `1024` | Maximum file size in KB to analyze. Larger files are skipped to preserve performance. |
-| `depgraph.extraIgnoreGlobs` | `string[]` | `[]` | Additional glob patterns or directory names to ignore during dependency analysis. |
-| `depgraph.foldTarget` | `integer` | `24` | Target number of folded directory nodes displayed in the top-level view (range: 8–60). |
+| `weaver.maxFileSizeKB` | `integer` | `1024` | Maximum file size in KB to analyze. Larger files are skipped to preserve performance. |
+| `weaver.extraIgnoreGlobs` | `string[]` | `[]` | Additional glob patterns or directory names to ignore during dependency analysis. |
+| `weaver.foldTarget` | `integer` | `24` | Target number of folded directory nodes displayed in the top-level view (range: 8–60). |
 
 ---
 

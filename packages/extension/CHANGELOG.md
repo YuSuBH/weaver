@@ -1,6 +1,6 @@
 # Change Log
 
-All notable changes to the "depgraph" extension will be documented in this file.
+All notable changes to the "weaver" extension will be documented in this file.
 
 ## [0.1.0] - 2026-11-03
 
@@ -20,10 +20,10 @@ All notable changes to the "depgraph" extension will be documented in this file.
   - Single-File Component parsing for `.vue` and `.svelte` modules.
 - **Performance & Background Execution**:
   - Worker thread execution preventing VS Code extension host UI stutters.
-  - Fast disk caching in `.depgraph/cache.json` for near-instant repeated opens.
+  - Fast disk caching in `.weaver/cache.json` for near-instant repeated opens.
   - Incremental live file watching updating graph topology upon code modifications.
 - **VS Code Integration**:
-  - `depgraph.show`, `depgraph.refresh`, `depgraph.showHere`, and `depgraph.clearCache` commands.
+  - `weaver.show`, `weaver.refresh`, `weaver.showHere`, and `weaver.clearCache` commands.
   - Explorer folder context menu integration.
   - Default keyboard shortcut `Ctrl+Alt+D` (`Cmd+Alt+D` on macOS).
   - Status bar item for instant access.

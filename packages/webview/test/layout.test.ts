@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { foldDirectories } from '@depgraph/core';
-import type { AnalysisResult, FoldedGraph } from '@depgraph/core';
+import { foldDirectories } from '@weaver/core';
+import type { AnalysisResult, FoldedGraph } from '@weaver/core';
 import { ElkLayoutEngine } from '../src/layout/elk-layout';
 
 // Minimal fixture for tests – small enough to reason about, large enough

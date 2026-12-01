@@ -7,7 +7,7 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
-      '@depgraph/core': path.resolve(__dirname, '../core/src/browser.ts'),
+      '@weaver/core': path.resolve(__dirname, '../core/src/browser.ts'),
     },
   },
   server: {

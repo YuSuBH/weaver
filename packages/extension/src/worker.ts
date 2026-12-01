@@ -1,5 +1,5 @@
 /**
- * Worker thread script for running depgraph analysis.
+ * Worker thread script for running weaver analysis.
  * Bundled separately by esbuild into dist/worker.js.
  */
 
@@ -9,7 +9,7 @@ import {
   analyzeIncremental,
   type AnalysisResult,
   type ProgressReport,
-} from '@depgraph/core';
+} from '@weaver/core';
 
 export type WorkerRequest =
   | { type: 'analyze'; id: string; rootDir: string; maxFileBytes?: number }

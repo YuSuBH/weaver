@@ -1,4 +1,4 @@
-import type { AnalysisResult, HostToWebviewMessage, WebviewToHostMessage } from '@depgraph/core';
+import type { AnalysisResult, HostToWebviewMessage, WebviewToHostMessage } from '@weaver/core';
 import type { DataSource, WebviewPersistedState } from './data-source';
 
 interface VsCodeApi {

@@ -1,4 +1,4 @@
-import { foldDirectories, type AnalysisResult } from '@depgraph/core';
+import { foldDirectories, type AnalysisResult } from '@weaver/core';
 import { ElkLayoutEngine } from '../src/layout/elk-layout';
 import fixture from '../../../fixtures/big-repo.json';
 

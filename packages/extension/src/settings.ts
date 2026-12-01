@@ -8,7 +8,7 @@ export interface ExtensionSettings {
 }
 
 export function getSettings(): ExtensionSettings {
-  const config = vscode.workspace.getConfiguration('depgraph');
+  const config = vscode.workspace.getConfiguration('weaver');
   const maxFileSizeKB = config.get<number>('maxFileSizeKB', 1024);
   const extraIgnoreGlobs = config.get<string[]>('extraIgnoreGlobs', []);
   const rawFoldTarget = config.get<number>('foldTarget', 24);

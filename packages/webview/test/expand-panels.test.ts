@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { foldDirectories, type AnalysisResult, type FoldedGraph } from '@depgraph/core';
+import { foldDirectories, type AnalysisResult, type FoldedGraph } from '@weaver/core';
 import { ElkLayoutEngine, calculateNodeSize, PANEL_HEADER_HEIGHT, PANEL_ROW_HEIGHT, PANEL_PADDING } from '../src/layout/elk-layout';
 import { deriveGraphEdges, deriveFileFanMetrics, computePanelWindow, MAX_VISIBLE_ROWS } from '../src/layout/edges';
 import { computeActiveElements } from '../src/state/selection';
@@ -10,7 +10,7 @@ import {
   getNodesBounds,
 } from '../src/layout/viewport';
 import bigRepoJson from '../../../fixtures/big-repo.json';
-import { getFileType } from '@depgraph/core';
+import { getFileType } from '@weaver/core';
 
 const FIXTURE: AnalysisResult = {
   schemaVersion: 1,

@@ -1,8 +1,8 @@
 import * as fs from 'node:fs';
-import { parseAnalysisResult, type AnalysisResult, type EdgeKind } from '@depgraph/core';
+import { parseAnalysisResult, type AnalysisResult, type EdgeKind } from '@weaver/core';
 
 /**
- * Executes the `depgraph verify` command.
+ * Executes the `weaver verify` command.
  *
  * Reads a JSON file, validates it with parseAnalysisResult, and prints OK plus counts.
  * Returns exit code 0 on success, 1 on error.

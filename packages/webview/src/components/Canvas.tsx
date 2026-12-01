@@ -11,8 +11,8 @@ import {
   useReactFlow,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { getFileType, walk } from '@depgraph/core';
-import type { FoldedGraph, FileNode, Edge as RawEdge } from '@depgraph/core';
+import { getFileType, walk } from '@weaver/core';
+import type { FoldedGraph, FileNode, Edge as RawEdge } from '@weaver/core';
 import type { LayoutEngine, LayoutResult } from '../layout/layout-engine';
 import {
   deriveGraphEdges,
