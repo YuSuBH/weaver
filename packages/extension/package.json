@@ -1,5 +1,5 @@
 {
-  "name": "weaverCodeGraph",
+  "name": "weaver-code-graph",
   "displayName": "Weaver - Code base in Graph",
   "description": "Interactive architecture and file dependency graph for JavaScript and TypeScript projects",
   "version": "0.1.0",

@@ -5,7 +5,7 @@ export async function run(): Promise<void> {
   console.log('[Smoke Test] Initializing test in VS Code host...');
 
   // 1. Ensure extension is loaded
-  const ext = vscode.extensions.getExtension('weaver.weaver');
+  const ext = vscode.extensions.getExtension('YuSuBH.weaver-code-graph');
   if (ext && !ext.isActive) {
     console.log('[Smoke Test] Activating extension...');
     await ext.activate();

@@ -11,10 +11,10 @@
     "acceptance": "tsx scripts/acceptance.ts",
     "print-fold": "tsx scripts/print-fold.ts",
     "benchmark": "tsx scripts/benchmark.ts",
-    "package": "pnpm build && pnpm --filter weaver package",
-    "publish:vsce": "pnpm --filter weaver publish:vsce",
-    "publish:ovsx": "pnpm --filter weaver publish:ovsx",
-    "test:smoke": "pnpm --filter weaver test:smoke"
+    "package": "pnpm build && pnpm --filter ./packages/extension package",
+    "publish:vsce": "pnpm --filter ./packages/extension publish:vsce",
+    "publish:ovsx": "pnpm --filter ./packages/extension publish:ovsx",
+    "test:smoke": "pnpm --filter ./packages/extension test:smoke"
   },
   "devDependencies": {
     "@weaver/cli": "workspace:*",
