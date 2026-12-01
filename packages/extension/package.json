@@ -1,6 +1,6 @@
 {
-  "name": "weaver",
-  "displayName": "Weaver",
+  "name": "weaverCodeGraph",
+  "displayName": "Weaver - Code base in Graph",
   "description": "Interactive architecture and file dependency graph for JavaScript and TypeScript projects",
   "version": "0.1.0",
   "publisher": "YuSuBH",
