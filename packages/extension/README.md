@@ -27,13 +27,13 @@ Visualize module relationships, detect circular dependencies, calculate blast ra
 <!-- Screenshot Placeholder: Overview -->
 > **Graph Overview Canvas**
 >
-> ![Dependency Graph Overview](https://raw.githubusercontent.com/weaver/weaver/main/packages/extension/assets/screenshot-overview.png)
+> <img width="1834" height="965" alt="image" src="https://github.com/user-attachments/assets/500357b6-ed14-4c75-bcd5-ac99f2f7a8ff" />
 > *(Interactive dependency graph showing folded directories and inter-module edges)*
 
 <!-- Screenshot Placeholder: Drilldown & Cycles -->
 > **Folder Expansion & Circular Dependency Highlighting**
 >
-> ![Expanded Panels and Cycles](https://raw.githubusercontent.com/weaver/weaver/main/packages/extension/assets/screenshot-detail.png)
+> <img width="1564" height="951" alt="image" src="https://github.com/user-attachments/assets/728c3d37-630d-47f0-8a75-5f605f1f00ec" />
 > *(Expanded directory panel with file-level metrics, fan-in/fan-out counts, and cycle tracing)*
 
 ---
